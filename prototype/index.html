@@ -196,6 +196,43 @@ figcaption{color:var(--mute);font-size:14px;margin-top:12px;max-width:90ch}
 @media(max-width:820px){.shell{grid-template-columns:minmax(0,1fr);background:none}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side .navh,.side .foot{display:none}.brand{width:100%}.login{grid-template-columns:minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}.content{padding:20px 16px 40px}.top{padding:12px 16px}.dock{position:static;margin:0 16px 16px}.pop{position:static;margin:12px}.popup{width:100%}}
 @media(max-width:600px){.g4{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,1fr) 3em}.bar .tr{grid-column:1/-1;order:3}}
 
+
+/* v3: smooth, friendly */
+.skip{position:absolute;left:8px;top:-60px;z-index:99;background:var(--ink);color:var(--panel);border:0;border-radius:6px;padding:10px 14px;font-weight:700}
+.skip:focus{top:8px}
+#main:focus{outline:0}
+.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline}
+#helpb{font-weight:800;font-size:16px}
+.toast span{flex:1}.tu{background:transparent;border:1px solid color-mix(in oklab,var(--panel) 50%,transparent);color:var(--panel);border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:34px}
+.lill{width:100%;max-width:520px;height:auto;display:block}
+.tg{padding:10px 0;border-bottom:1px solid var(--line)}.tg:last-child{border-bottom:0}
+.tbar{position:relative;height:10px;background:var(--soft);border-radius:99px;margin:8px 0 6px}
+.tbar i{display:block;height:100%;border-radius:99px;background:var(--green)}
+.tbar em{position:absolute;top:-4px;width:2px;height:18px;background:var(--ink);border-radius:1px}
+.emp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 12px;text-align:center}
+.emp svg{width:120px;height:90px;margin-bottom:6px}
+.tourov{position:fixed;inset:0;z-index:70}
+.spot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.55),0 0 0 3px var(--accent);pointer-events:none}
+.tpop{position:fixed;background:var(--panel);border-radius:12px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.tpop h3{font-size:18px;margin:8px 0 6px}.tpop p{color:var(--mute);font-size:14px}
+.tdots{display:flex;gap:6px;align-items:center}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tdots i.on{background:var(--accent);width:20px;border-radius:99px}
+.tdots small{color:var(--mute);font-size:12px}
+.btn,.nav,.chip,.iconb,.srch,.screens a,.seg.sm button,.ci,.nitem{transition:background-color .15s,border-color .15s,box-shadow .2s,transform .15s,color .15s}
+.btn:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.btn:active{transform:translateY(1px)}
+.screens a:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.08)}
+@media (prefers-reduced-motion:no-preference){
+.content.enter>*{animation:rise .34s cubic-bezier(.2,.7,.2,1) both}
+.content.enter>*:nth-child(2){animation-delay:.04s}.content.enter>*:nth-child(3){animation-delay:.08s}.content.enter>*:nth-child(4){animation-delay:.12s}.content.enter>*:nth-child(5){animation-delay:.16s}.content.enter>*:nth-child(n+6){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.ov{animation:fade .18s ease-out}.md{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.toast{animation:rise .25s ease-out}.npanel{animation:pop .18s ease-out}.tpop{animation:pop .22s ease-out}
+.content.enter .meter i,.content.enter .bar .tr i,.content.enter .tbar i{animation:grow .7s cubic-bezier(.2,.7,.2,1) both .15s}
+@keyframes grow{from{width:0}}
+.content.enter .chart rect:not(.hit){animation:fade .5s ease-out both .1s}
+}
+
 /* v2 additions */
 [hidden]{display:none!important}
 .env{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9c9c4;background:#1b1b1b;border:1px solid #2a2a2a;border-radius:6px;padding:7px 10px;margin:0 4px 4px}
@@ -376,7 +413,8 @@ const S={
 };
 const snap=()=>JSON.parse(JSON.stringify({rules:S.rules,sites:S.sites,failure:S.failure}));
 S.liveSnap=snap();
-for(let i=0;i<7;i++)S.backups.push({id:'BK-'+ymd(dAgo(i)).replace(/-/g,'')+'-0200',t:dAgo(i,2,0),type:'Scheduled',size:(18.1+i*-.06+rnd()*.2).toFixed(1)+' MB',sum:hex(64),ver:'Verified'});
+S.sched={freq:'Daily',time:'02:00',keep:30};
+for(let i=0;i<30;i++)S.backups.push({id:'BK-'+ymd(dAgo(i)).replace(/-/g,'')+'-0200',t:dAgo(i,2,0),type:'Scheduled',size:(18.1-i*.03+rnd()*.2).toFixed(1)+' MB',sum:hex(64),ver:'Verified'});
 S.backups.splice(2,0,{id:'BK-'+ymd(dAgo(1)).replace(/-/g,'')+'-1412',t:dAgo(1,14,12),type:'Manual (before policy v1.4)',size:'18.2 MB',sum:hex(64),ver:'Verified'});
 let auditSeq=1001;
 const ipOf=w=>w==='system'?'scheduler':'10.20.'+(4+Math.floor(rnd()*3))+'.'+(10+Math.floor(rnd()*200));
@@ -440,7 +478,7 @@ const NAV={E2:[['home','Dashboard home','home'],['policies','Policies','policy']
  E3:[['home','Dashboard home','home'],['backup','Backup and restore','db'],['health','Health and diagnostics','pulse'],['accounts','Accounts and roles','users']]};
 const ROLE={E2:'Security administrator',E3:'System / support administrator'};
 const ROUTES={
- login:{pub:1},screens:{pub:1},popup:{pub:1},checking:{pub:1},navigation:{pub:1},
+ login:{pub:1},screens:{pub:1},popup:{pub:1},checking:{pub:1},navigation:{pub:1},requirements:{pub:1},
  home:{roles:['E2','E3'],t:'Dashboard home'},policies:{roles:['E2'],t:'Policies'},'policy-editor':{roles:['E2'],t:'Policies / Rule editor'},
  statistics:{roles:['E2'],t:'Statistics'},audit:{roles:['E2'],t:'Audit log'},retention:{roles:['E2'],t:'Retention'},
  backup:{roles:['E3'],t:'Backup and restore'},health:{roles:['E3'],t:'Health and diagnostics'},accounts:{roles:['E3'],t:'Accounts and roles'}
@@ -459,18 +497,18 @@ const shell=(route,body)=>{
  const items=NAV[S.role].map(([h,l,i])=>`<a class="nav ${route===h||(route==='policy-editor'&&h==='policies')?'on':''}" href="#${h}">${ic(i)}<span>${l}</span>${h==='policies'&&S.draft?'<em class="nb">Draft</em>':''}${h==='accounts'&&S.accounts.some(a=>a.st==='Locked')?'<em class="nb">1</em>':''}</a>`).join('');
  const ini=S.user.split(/[.\d]/).filter(Boolean).map(s=>s[0].toUpperCase()).join('').slice(0,2);
  const u=unread();
- return `<div class="shell"><nav class="side" aria-label="Main">
+ return `<div class="shell"><button class="skip" onclick="document.getElementById('main').focus()">Skip to main content</button><nav class="side" aria-label="Main">
  <div class="brand"><span class="mk">${ic('shield')}</span><span>DLP Console<small>Prompt protection admin</small></span></div>
  <div class="env"><span class="dot" style="background:#4fd28a"></span>Production · 218 browsers</div>
  <div class="navh">${ROLE[S.role]}</div>${items}
- <div class="foot">Menus follow your role. The server also checks your role on every request.<br><br><a href="#screens">Prototype screen index</a></div></nav>
- <div class="main"><header class="top"><span class="crumb">DLP Console / <b>${esc(ROUTES[route]?.t||'Access denied')}</b></span><span class="sp"></span>
+ <div class="foot">Menus follow your role. The server also checks your role on every request.<br><br><a href="#requirements">Requirements coverage</a><br><a href="#screens">Prototype screen index</a></div></nav>
+ <div class="main"><header class="top"><span class="crumb"><a href="#home">DLP Console</a> / <b>${esc(ROUTES[route]?.t||'Access denied')}</b></span><span class="sp"></span>
  <button class="srch" id="sbtn" aria-label="Search or jump to (Ctrl K)">${ic('search')}<span>Search or jump to…</span><kbd>Ctrl K</kbd></button>
- <div class="bellw"><button class="iconb" id="bell" aria-label="Notifications, ${u} unread" aria-expanded="false">${ic('bell')}${u?`<em class="bdg">${u}</em>`:''}</button><div id="np"></div></div>
+ <button class="iconb" id="helpb" aria-label="Help and keyboard shortcuts">?</button><div class="bellw"><button class="iconb" id="bell" aria-label="Notifications, ${u} unread" aria-expanded="false">${ic('bell')}${u?`<em class="bdg">${u}</em>`:''}</button><div id="np"></div></div>
  <span class="pill ok">${ic('check')}Policy v${S.live} live</span>${S.draft?`<span class="pill warn">${ic('edit')}Draft v${S.draft}</span>`:''}
  <div class="who"><span class="av">${ini}</span><div><b>${esc(S.user)}</b><span>${ROLE[S.role]}</span></div></div>
  <button class="btn ghost sm" id="signout" aria-label="Sign out">${ic('out')}</button></header>
- <main class="content" id="main">${body}</main></div></div>`;
+ <main class="content ${ENTER?'enter':''}" id="main" tabindex="-1">${body}</main></div></div>`;
 };
 const notesPanel=()=>{const N=myNotes();
  $('#np').innerHTML=`<div class="npanel" role="dialog" aria-label="Notifications"><div class="row" style="padding:12px 14px;border-bottom:1px solid var(--line)"><b>Notifications</b><span class="sp"></span><button class="btn ghost sm" id="nall">Mark all read</button></div>
@@ -523,7 +561,7 @@ const modal=({title,tone='neu',icon='info',body,ok='Confirm',okCls='pri',cancel=
  $('.ov').onkeydown=e=>{if(e.key==='Escape')close()};
  ($('#mtx')||$('#mc')||$('#mo')).focus();
 };
-let tt;const toast=(msg,icon='check')=>{$('#toast').innerHTML=`<div class="toast">${ic(icon)}${esc(msg)}</div>`;clearTimeout(tt);tt=setTimeout(()=>$('#toast').innerHTML='',3800)};
+let tt;const toast=(msg,icon='check',undo)=>{$('#toast').innerHTML=`<div class="toast">${ic(icon)}<span>${esc(msg)}</span>${undo?'<button class="tu" id="tundo">Undo</button>':''}</div>`;if(undo)$('#tundo').onclick=()=>{undo();$('#toast').innerHTML='';toast('Change undone','undo');render()};clearTimeout(tt);tt=setTimeout(()=>$('#toast').innerHTML='',undo?6500:3800)};
 
 /* ---------- views ---------- */
 const tag=a=>a==='Block'?`<span class="pill bad">${ic('stop')}Block</span>`:a==='Warn'?`<span class="pill warn">${ic('warn')}Warn</span>`:`<span class="pill ok">${ic('check')}Allow</span>`;
@@ -532,6 +570,18 @@ const riskTag=r=>`<span class="pill ${r==='High'?'bad':r==='Medium'?'warn':'neu'
 const vLogin=()=>`<div class="login"><section class="lart">
  <div class="brand" style="padding:0"><span class="mk">${ic('shield')}</span><span>DLP Console<small>Prompt protection admin</small></span></div>
  <h1>Set the rules that keep sensitive data out of AI prompts.</h1>
+ <svg class="lill" viewBox="0 0 520 210" role="img" aria-label="A prompt typed in the browser is checked on the device, then allowed, warned or blocked">
+ <rect x="4" y="14" width="214" height="180" rx="12" fill="#1a1a1a" stroke="#3a3a38"/><circle cx="22" cy="32" r="4" fill="#3a3a38"/><circle cx="36" cy="32" r="4" fill="#3a3a38"/><circle cx="50" cy="32" r="4" fill="#3a3a38"/>
+ <rect x="20" y="54" width="140" height="10" rx="5" fill="#2c2c2a"/><rect x="20" y="72" width="170" height="10" rx="5" fill="#2c2c2a"/><rect x="20" y="90" width="110" height="10" rx="5" fill="#2c2c2a"/>
+ <rect x="16" y="140" width="190" height="40" rx="20" fill="#111" stroke="#4a4a47"/><text x="34" y="165" font-size="13" fill="#d7d7d2" font-family="ui-monospace,monospace">password: ••••••</text>
+ <path d="M226 160 C250 160 252 104 276 104" fill="none" stroke="#8d8d88" stroke-width="2" stroke-dasharray="4 4"/>
+ <path d="M310 70l28 11v22c0 18-12 28-28 32-16-4-28-14-28-32V81z" fill="#e4002b"/><path d="M299 102l8 8 15-16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+ <text x="310" y="160" text-anchor="middle" font-size="12" fill="#a3a39e">checked on</text><text x="310" y="175" text-anchor="middle" font-size="12" fill="#a3a39e">this device</text>
+ <path d="M344 96 L392 40M344 104 L392 104M344 112 L392 168" stroke="#8d8d88" stroke-width="2"/>
+ <rect x="392" y="22" width="122" height="36" rx="18" fill="#10301f"/><text x="453" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#4fd28a">Allowed</text>
+ <rect x="392" y="86" width="122" height="36" rx="18" fill="#382a10"/><text x="453" y="109" text-anchor="middle" font-size="14" font-weight="700" fill="#f3b146">Warning</text>
+ <rect x="392" y="150" width="122" height="36" rx="18" fill="#3a1419"/><text x="453" y="173" text-anchor="middle" font-size="14" font-weight="700" fill="#ff5a6e">Blocked</text>
+ </svg>
  <p>The administrator dashboard for the DLP browser extension. Manage policies, review anonymized results and keep the service healthy.</p>
  <ul><li>${ic('lock')}<span>Prompt text is never stored or shown here. Reports hold only category, risk, action and timing.</span></li>
  <li>${ic('list')}<span>Every change you make is written to the audit log.</span></li>
@@ -560,7 +610,7 @@ const bindLogin=()=>{
 const kpi=(cls,l,n,d,extra='')=>`<div class="card kpi ${cls}"><div class="l">${l}</div><div class="n">${n}</div><div class="d">${d}</div>${extra}</div>`;
 const svcRows=()=>SERVICES.map(s=>`<div class="svc"><span class="dot" style="background:var(--${s.st==='ok'?'green':'amber'})"></span><div class="t"><b>${s.n}</b><span>${s.d}</span></div><span class="pill ${s.st==='ok'?'ok':'warn'}">${s.st==='ok'?'Healthy':'Degraded'}</span></div>`).join('');
 const vHome=()=>{
- const mods=NAV[S.role].slice(1).map(([h,l,i])=>`<a class="btn ghost" href="#${h}">${ic(i)}${l}</a>`).join('');
+ const mods=NAV[S.role].slice(1).map(([h,l,i])=>`<a class="btn ghost" href="#${h}">${ic(i)}${l}</a>`).join('')+`<button class="btn pri" id="tourb">${ic('play')}Take a quick tour</button>`;
  if(S.role==='E3'){
   const b=S.backups[0],nb=new Date(TODAY);nb.setDate(nb.getDate()+1);nb.setHours(2);const left=Math.max(0,nb-new Date()),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
   return `<div class="head"><div><h1>Dashboard home</h1><p>System view for ${esc(S.user)}: backups, service health, releases and accounts.</p></div><span class="sp"></span><div class="row">${mods}</div></div>
@@ -569,7 +619,7 @@ const vHome=()=>{
   ${kpi('k-neu','Installed release',S.releases.find(r=>r.state==='Current').v,'Extension, dashboard and API')}
   ${kpi('k-warn','Inspection unavailable',svcIssues,'Held submissions, last 30 days',spark(curDays.map(d=>d.svc),'var(--amber)'))}</div>
   <div class="grid g21" style="margin-top:18px"><div class="card"><div class="row"><h2>Service status</h2><span class="sp"></span><a class="btn ghost sm" href="#health">Open diagnostics</a></div>${svcRows()}</div>
-  <div class="grid"><div class="card"><h2>Scheduled jobs</h2><div class="svc"><div class="t"><b>Database backup</b><span>Daily at 02:00, encrypted, 14 kept</span></div><span class="pill ok">On</span></div><div class="svc"><div class="t"><b>Retention purge</b><span>Daily at ${S.retention.time}, events kept ${S.retention.events} days</span></div><span class="pill ok">On</span></div><div class="svc"><div class="t"><b>Self-tests</b><span>Weekly, Monday 04:00</span></div><span class="pill ok">On</span></div></div>
+  <div class="grid"><div class="card"><h2>Scheduled jobs</h2><div class="svc"><div class="t"><b>Database backup</b><span>${S.sched.freq} at ${S.sched.time}, encrypted, kept ${S.sched.keep} days</span></div><span class="pill ok">On</span></div><div class="svc"><div class="t"><b>Retention purge</b><span>Daily at ${S.retention.time}, events kept ${S.retention.events} days</span></div><span class="pill ok">On</span></div><div class="svc"><div class="t"><b>Self-tests</b><span>Weekly, Monday 04:00</span></div><span class="pill ok">On</span></div></div>
   <div class="card"><h2>Accounts</h2><div class="svc"><div class="t"><b>${S.accounts.filter(a=>a.st==='Active').length} active administrators</b><span>${S.accounts.filter(a=>a.st==='Locked').length} locked · ${S.accounts.filter(a=>a.st==='Disabled').length} disabled</span></div><a class="btn ghost sm" href="#accounts">Manage</a></div></div></div></div>`;
  }
  const w=CUR.filter(e=>e.action==='Warn').length,b=CUR.filter(e=>e.action==='Block').length,pw=PREV.filter(e=>e.action==='Warn').length,pb=PREV.filter(e=>e.action==='Block').length;
@@ -646,7 +696,7 @@ const bindPolicies=()=>{
  $('#sitef').onsubmit=e=>{e.preventDefault();const h=$('#newsite').value.trim().toLowerCase();
   if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(h)){$('#siteerr').innerHTML=`<span style="color:var(--red)">Enter a host name such as chat.example.com, without https:// or a path.</span>`;return}
   if(S.sites.some(s=>s.host===h)){$('#siteerr').textContent='That site is already in the list.';return}
-  touchDraft();S.sites.push({host:h,status:'Draft – needs site adapter',added:'v'+S.draft});audit('Added monitored site',h);toast('Site added to draft');render()};
+  const hadDraft=S.draft;touchDraft();S.sites.push({host:h,status:'Draft – needs site adapter',added:'v'+S.draft});audit('Added monitored site',h);render();toast('Site added to draft','check',()=>{S.sites=S.sites.filter(x=>x.host!==h);if(!hadDraft&&!diff().length)S.draft=null})};
  document.querySelectorAll('[data-rmsite]').forEach(b=>b.onclick=()=>{S.sites.splice(+b.dataset.rmsite,1);render()});
 };
 
@@ -657,15 +707,16 @@ const preview=r=>{
  if(r.action==='Block')return `<div class="xp s-bad"><div class="tb">${ic('stop')}Blocked</div><div class="bd"><b>Submission blocked: ${esc(r.name)}</b><ol>${steps}</ol></div><div class="ac"><button class="btn pri sm" tabindex="-1">Revise</button></div></div>`;
  return `<div class="xp s-warn"><div class="tb">${ic('warn')}Warning</div><div class="bd"><b>Sensitive category: ${esc(r.name)}</b><ol>${steps}</ol></div><div class="ac">${r.override?'<button class="btn ghost sm" tabindex="-1">Send anyway</button>':''}<button class="btn pri sm" tabindex="-1">Revise</button></div></div>`;
 };
-let edit=null;
+let edit=null,lastUndo=null;
+const isDirty=()=>!!edit&&JSON.stringify(edit)!==JSON.stringify(S.rules.find(r=>r.id===edit.id));
 const vEditor=()=>{
  const src=S.rules.find(r=>r.id===S.editId)||S.rules[0];if(!edit||edit.id!==src.id)edit={...src};const r=edit;
  const opts=S.rules.map(x=>`<option value="${x.id}" ${x.id===r.id?'selected':''}>${x.name}</option>`).join('');
  const seg=(name,vals,cur,dis=[])=>`<div class="seg" role="radiogroup">${vals.map(v=>`<label><input type="radio" name="${name}" value="${v}" ${v===cur?'checked':''} ${dis.includes(v)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`;
- return `<div class="head"><div><a href="#policies" class="hint">← Back to policies</a><h1 style="margin-top:8px">Edit rule</h1><p>Changes are saved to a draft. The preview shows exactly what users will see in the browser.</p></div></div>
+ return `<div class="head"><div><a href="#policies" class="hint">← Back to policies</a><div class="row" style="margin-top:8px"><h1>Edit rule</h1><span class="pill warn" id="dirty" hidden>${ic('edit')}Unsaved changes</span></div><p>Changes are saved to a draft. The preview shows exactly what users will see in the browser.</p></div></div>
  <div class="grid g21"><form class="card" id="ef" novalidate>
  <div class="field"><label for="ecat">Category</label><select id="ecat">${opts}</select></div>
- <div class="field"><label>Detection method</label><p>${r.method}</p><p class="hint">${r.threshold?'Runs on this device through Ollama. Prompt text never leaves the computer.':'Built-in pattern. Patterns are maintained by the development team.'}</p></div>
+ <div class="field"><label>Detection method</label><p>${r.method}</p><p class="hint">${r.threshold?'Runs on this device through Ollama. Prompt text never leaves the computer. The model can raise a warning but can never cancel a mandatory block (NF-SEC-08).':'Built-in pattern. Patterns are maintained by the development team.'}</p></div>
  ${r.threshold?`<div class="field"><label for="ethr">Minimum model confidence: <span id="thrv">${r.threshold}%</span></label><input id="ethr" type="range" min="50" max="95" step="5" value="${r.threshold}" style="padding:0"><p class="hint">Lower values catch more but cause more false warnings.</p></div>`:''}
  <div class="field"><label>Risk level</label>${seg('erisk',['Low','Medium','High'],r.risk)}</div>
  <div class="field"><label>Action</label>${seg('eact',['Allow','Warn','Block'],r.action,r.mandatory?['Allow','Warn']:[])}
@@ -678,17 +729,17 @@ const vEditor=()=>{
  <div class="privacy" style="margin-top:16px">${ic('info')}<span>Revise is always the highlighted, safe choice. A changed prompt is checked again before it can be sent.</span></div></div></div></div>`;
 };
 const bindEditor=()=>{
- const upd=()=>{$('#pvw').innerHTML=preview(edit)};
+ const upd=()=>{$('#pvw').innerHTML=preview(edit);$('#dirty').hidden=!isDirty()};
  $('#ecat').onchange=e=>{S.editId=e.target.value;edit=null;render()};
- document.querySelectorAll('[name=erisk]').forEach(i=>i.onchange=()=>{edit.risk=i.value});
+ document.querySelectorAll('[name=erisk]').forEach(i=>i.onchange=()=>{edit.risk=i.value;upd()});
  document.querySelectorAll('[name=eact]').forEach(i=>i.onchange=()=>{edit.action=i.value;const o=$('#eover');o.disabled=i.value!=='Warn';if(i.value!=='Warn')o.checked=false;edit.override=o.checked;upd()});
  $('#eover').onchange=e=>{edit.override=e.target.checked;upd()};
  $('#esteps').oninput=e=>{edit.steps=e.target.value;upd()};
- $('#ethr')&&($('#ethr').oninput=e=>{edit.threshold=+e.target.value;$('#thrv').textContent=e.target.value+'%'});
+ $('#ethr')&&($('#ethr').oninput=e=>{edit.threshold=+e.target.value;$('#thrv').textContent=e.target.value+'%';upd()});
  const save=()=>{if(!edit.steps.trim()){$('#eerr').innerHTML=`<div class="err">${ic('warn')}Add at least one step so users know how to fix their prompt.</div>`;return false}
-  const i=S.rules.findIndex(r=>r.id===edit.id);const before=S.rules[i];S.rules[i]={...edit};touchDraft();
+  const i=S.rules.findIndex(r=>r.id===edit.id);const before=S.rules[i];S.rules[i]={...edit};const hadDraft=S.draft;touchDraft();lastUndo=()=>{S.rules[i]=before;if(!hadDraft&&!diff().length)S.draft=null};
   audit('Edited rule',`${edit.name}: ${before.action}→${edit.action}${edit.action==='Warn'?(edit.override?', override allowed':', no override'):''}`);return true};
- $('#ef').onsubmit=e=>{e.preventDefault();if(save()){toast(`Saved to draft v${S.draft}`);edit=null;location.hash='policies'}};
+ $('#ef').onsubmit=e=>{e.preventDefault();if(save()){edit=null;location.hash='policies';toast(`Saved to draft v${S.draft}`,'check',lastUndo)}};
  $('#esp').onclick=()=>{if(save()){edit=null;location.hash='policies';setTimeout(publish,50)}};
 };
 
@@ -724,7 +775,7 @@ const vStats=()=>{
  ${kpi('k-warn','Warnings',fmt(w),dl(w,cnt(pv,'Warn'),true),`<div class="d" style="margin-top:8px">${o} sent anyway (${w?Math.round(o/w*100):0}%)</div>`)}
  ${kpi('k-bad','Blocks',fmt(b),dl(b,cnt(pv,'Block'),true),'<div class="d" style="margin-top:8px">Mandatory rules, no override</div>')}
  ${kpi('k-ok','Average check time',avgMs(ev)+' ms',`Rules ${avgMs(rule)} ms · Local LLM ${avgMs(llm)} ms`,`<div class="meter two" title="Share of detections by method"><i style="width:${rule.length/tot*100}%"></i></div><div class="d" style="margin-top:6px">${Math.round(rule.length/tot*100)}% caught by rules, ${Math.round(llm.length/tot*100)}% by the local LLM</div>`)}</div>
- <div class="card" style="margin-top:18px"><h2>Detections per day</h2>${ev.length?stackChart(per,1100,270):'<div class="empty">No detections match these filters.</div>'}</div>
+ <div class="card" style="margin-top:18px"><h2>Detections per day</h2>${ev.length?stackChart(per,1100,270):emptyState('No detections match these filters','Try a wider date range or remove a filter.','freset2')}</div>
  <div class="grid g21" style="margin-top:18px"><div class="card"><h2>When detections happen</h2><p class="hint" style="margin:-6px 0 14px">Weekday by hour, selected period. Helps time awareness messages and training.</p>${heat(ev)}</div>
  <div class="card"><h2>By risk level</h2><div class="bars">${byRisk.map(c=>`<div class="bar" data-tip="<b>${c.n} risk</b><br>${c.c} detections (${Math.round(c.c/tot*100)}%)"><span>${c.n}</span><span class="tr"><i style="width:${c.c/rm*100}%;background:var(--${c.n==='High'?'red':c.n==='Medium'?'amber':'mute'})"></i></span><b class="num">${c.c}</b></div>`).join('')}</div>
  <h2 style="margin:22px 0 6px">Service</h2><div class="svc"><div class="t"><b>Inspection unavailable</b><span>Submissions held, last 30 days</span></div><b>${svcIssues}</b></div><div class="svc"><div class="t"><b>Prompts inspected</b><span>Last 30 days, all outcomes</span></div><b>${fmt(totalInspected)}</b></div></div></div>
@@ -734,6 +785,7 @@ const vStats=()=>{
 };
 const bindStats=()=>{
  $('#sf').onsubmit=e=>{e.preventDefault();let from=$('#ffrom').value||FIRST,to=$('#fto').value||ymd(TODAY);if(from>to)[from,to]=[to,from];S.filt={cat:$('#fcat').value,risk:$('#frisk').value,action:$('#fact').value,from,to};render()};
+ $('#freset2')&&($('#freset2').onclick=()=>$('#freset').click());
  $('#freset').onclick=()=>{S.filt={cat:'all',risk:'all',action:'all',from:ymd(dAgo(29)),to:ymd(TODAY)};render()};
  document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{S.filt.from=ymd(dAgo(+b.dataset.pre));S.filt.to=ymd(TODAY);render()});
  document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{S.filt[b.dataset.clr]='all';render()});
@@ -753,7 +805,7 @@ const vAudit=()=>{
  <div class="card"><div class="row" style="margin-bottom:14px;align-items:flex-end"><div style="flex:1;max-width:420px"><label for="aq">Search</label><input id="aq" value="${esc(AU.q)}" placeholder="Administrator, action, target or event ID"></div>
  <div><label>Result</label><div class="seg sm">${[['all','All '+S.audit.length],['Success','Success'],['Rejected','Rejected '+rej]].map(([v,t])=>`<button class="${AU.res===v?'on':''}" data-res="${v}">${t}</button>`).join('')}</div></div><span class="sp"></span><span class="hint">${rows.length} entries</span></div>
  <div class="scroll"><table class="stack rowsel"><thead><tr>${th('t','Time')}${th('who','Administrator')}${th('act','Action')}<th>Target</th>${th('res','Result')}<th></th></tr></thead><tbody>
- ${view.map(a=>`<tr tabindex="0" data-id="${a.id}"><td>${dt(a.t)}</td><td class="mono">${esc(a.who)}<br><span class="hint" style="font-family:Archivo">${esc(a.role)}</span></td><td><b>${esc(a.act)}</b>${a.chg?`<br><span class="hint">${a.chg.length} change${a.chg.length>1?'s':''}</span>`:''}</td><td>${esc(a.target)}</td><td><span class="pill ${a.res==='Success'?'ok':'bad'}">${a.res}</span></td><td class="num hint">Details ›</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No entries match.</td></tr>'}</tbody></table></div>
+ ${view.map(a=>`<tr tabindex="0" data-id="${a.id}"><td>${dt(a.t)}</td><td class="mono">${esc(a.who)}<br><span class="hint" style="font-family:Archivo">${esc(a.role)}</span></td><td><b>${esc(a.act)}</b>${a.chg?`<br><span class="hint">${a.chg.length} change${a.chg.length>1?'s':''}</span>`:''}</td><td>${esc(a.target)}</td><td><span class="pill ${a.res==='Success'?'ok':'bad'}">${a.res}</span></td><td class="num hint">Details ›</td></tr>`).join('')||`<tr><td colspan="6">${emptyState('No audit entries match','Clear the search or choose All results.')}</td></tr>`}</tbody></table></div>
  <div class="row pager"><span class="hint">Showing ${rows.length?AU.page*AU.per+1:0}–${Math.min(rows.length,(AU.page+1)*AU.per)} of ${rows.length}</span><span class="sp"></span><button class="btn ghost sm" id="pp" ${AU.page?'':'disabled'}>‹ Previous</button><span class="hint">Page ${AU.page+1} of ${pages}</span><button class="btn ghost sm" id="pn" ${AU.page<pages-1?'':'disabled'}>Next ›</button></div></div>`;
 };
 const auditDetail=id=>{const a=S.audit.find(x=>x.id===id);if(!a)return;const i=S.audit.indexOf(a),prev=S.audit[i+1];
@@ -784,22 +836,27 @@ const vRetention=()=>{
  <div class="row"><button class="btn pri">Save rules</button><span class="sp"></span><button type="button" class="btn danger" id="purge" ${elig?'':'disabled'}>${ic('x')}Purge expired now</button></div></form></div>`;
 };
 const bindRetention=()=>{
- $('#rf').onsubmit=e=>{e.preventDefault();S.retention={events:+$('#rev').value,audit:+$('#rau').value,time:$('#rtm').value||'03:00'};audit('Updated retention',`Events ${S.retention.events} days, audit ${S.retention.audit} days`);toast('Retention rules saved');render()};
+ $('#rf').onsubmit=e=>{e.preventDefault();const prevR={...S.retention};S.retention={events:+$('#rev').value,audit:+$('#rau').value,time:$('#rtm').value||'03:00'};audit('Updated retention',`Events ${S.retention.events} days, audit ${S.retention.audit} days`);render();toast('Retention rules saved','check',()=>{S.retention=prevR})};
  $('#purge').onclick=()=>{const n=Math.max(0,S.hist-S.retention.events)*14;modal({title:'Purge expired records?',tone:'bad',icon:'warn',ok:'Purge records',okCls:'danger',match:'PURGE',
   body:`<p><b>${fmt(n)}</b> detection records older than ${S.retention.events} days will be permanently removed. This cannot be undone. Policies and the audit log are not affected.</p>`,
   onOk:()=>{S.hist=S.retention.events;audit('Retention purge',fmt(n)+' expired detection records removed');toast(fmt(n)+' records removed');render()}})};
 };
 
 /* backup */
+const BK={all:false};
 const vBackup=()=>{
- const rows=S.backups.map((b,i)=>`<tr><td class="mono">${b.id}</td><td>${dt(b.t)}</td><td>${b.type}</td><td>${b.size}</td><td class="mono" title="${b.sum}">${b.sum.slice(0,12)}…</td><td><span class="pill ${b.ver==='Verified'?'ok':'info'}">${b.ver==='Verified'?ic('check'):''}${b.ver}</span></td>
+ const list=BK.all?S.backups:S.backups.slice(0,8);
+ const rows=list.map((b,i)=>`<tr><td class="mono">${b.id}</td><td>${dt(b.t)}</td><td>${b.type}</td><td>${b.size}</td><td class="mono" title="${b.sum}">${b.sum.slice(0,12)}…</td><td><span class="pill ${b.ver==='Verified'?'ok':'info'}">${b.ver==='Verified'?ic('check'):''}${b.ver}</span></td>
  <td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" data-ver="${i}">Verify</button><button class="btn ghost sm" data-res="${i}">${ic('undo')}Restore</button></div></td></tr>`).join('');
  return `<div class="head"><div><h1>Backup and restore</h1><p>Encrypted copies of the administrative database: policies, accounts, audit log and detection metadata.</p></div><span class="sp"></span><button class="btn pri" id="bnow">${ic('plus')}Create backup now</button></div>
- <div class="grid g3">${kpi('k-ok','Last backup',short(S.backups[0].t),S.backups[0].ver+' · '+S.backups[0].size)}${kpi('k-neu','Schedule','Daily','02:00 · 14 copies kept')}${kpi('k-neu','Encryption','AES-256','SHA-256 checksum on every file')}</div>
- <div class="card" style="margin-top:18px"><h2>Backups</h2><div class="scroll"><table class="stack"><thead><tr><th>Backup</th><th>Created</th><th>Type</th><th>Size</th><th>SHA-256</th><th>Integrity</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
- <div class="privacy" style="margin-top:18px">${ic('info')}<span>A restore first checks the checksum, then saves a safety copy of the current database, so a restore can itself be undone.</span></div>`;
+ <div class="grid g3">${kpi('k-ok','Last backup',short(S.backups[0].t),S.backups[0].ver+' · '+S.backups[0].size)}${kpi('k-neu','Schedule',S.sched.freq,`${S.sched.time} · kept ${S.sched.keep} days · AES-256`,`<button class="btn ghost sm" id="esched" style="margin-top:12px">${ic('edit')}Edit schedule</button>`)}${kpi('k-neu','Recovery objectives','RPO 24 h','Recovery time target 4 h (RTO)',`<div class="d" style="margin-top:12px">Last restore drill ${short(dAgo(21))}: <b>1 h 12 min</b> ${ic('check')}</div>`)}</div>
+ <div class="card" style="margin-top:18px"><div class="row"><h2>Backups</h2><span class="sp"></span><span class="hint">${S.backups.length} kept · oldest ${short(S.backups[S.backups.length-1].t)}</span></div><div class="scroll"><table class="stack"><thead><tr><th>Backup</th><th>Created</th><th>Type</th><th>Size</th><th>SHA-256</th><th>Integrity</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><div class="row pager"><span class="hint">Showing ${list.length} of ${S.backups.length}</span><span class="sp"></span><button class="btn ghost sm" id="bkall">${BK.all?'Show recent only':'Show all backups'}</button></div></div>
+ <div class="grid g2" style="margin-top:18px"><div class="privacy">${ic('info')}<span>A restore first checks the checksum, then saves a safety copy of the current database, so a restore can itself be undone.</span></div><div class="privacy">${ic('lock')}<span>Backups hold policies, accounts, audit entries and detection metadata only. Prompt text is never included (NF-BR-05).</span></div></div>`;
 };
 const bindBackup=()=>{
+ $('#bkall').onclick=()=>{BK.all=!BK.all;render()};
+ $('#esched').onclick=()=>modal({title:'Edit backup schedule',icon:'clock',ok:'Save schedule',body:`<div class="field"><label for="sf1">Frequency</label><select id="sf1">${['Daily','Every 12 hours'].map(v=>`<option ${v===S.sched.freq?'selected':''}>${v}</option>`).join('')}</select></div><div class="field"><label for="sf2">Start time</label><input type="time" id="sf2" value="${S.sched.time}" style="max-width:200px"></div><div class="field"><label for="sf3">Keep backups for</label><select id="sf3">${[30,60,90].map(v=>`<option value="${v}" ${v===S.sched.keep?'selected':''}>${v} days</option>`).join('')}</select><p class="hint">At least 30 days, as the backup policy requires (NF-BR-02).</p></div><p class="hint">Daily or more often keeps the recovery point within 24 hours (RPO).</p>`,
+  onOk:()=>{const prev={...S.sched};S.sched={freq:$('#sf1').value,time:$('#sf2').value||'02:00',keep:+$('#sf3').value};audit('Changed backup schedule',`${S.sched.freq} at ${S.sched.time}, kept ${S.sched.keep} days`,'Success',[['Schedule',`${prev.freq} ${prev.time}, ${prev.keep} d`,`${S.sched.freq} ${S.sched.time}, ${S.sched.keep} d`]]);render();toast('Backup schedule saved','check',()=>{S.sched=prev})}});
  $('#bnow').onclick=()=>{const b=$('#bnow');b.disabled=true;b.innerHTML='<span class="spin" style="border-color:rgba(127,127,127,.4);border-top-color:currentColor"></span>Creating backup…';
   setTimeout(()=>{const n=new Date();S.backups.unshift({id:`BK-${ymd(n).replace(/-/g,'')}-${pad(n.getHours())}${pad(n.getMinutes())}`,t:n,type:'Manual',size:'18.3 MB',sum:hex(64),ver:'Verified'});audit('Manual backup created',S.backups[0].id);toast('Backup created and verified');render()},1400)};
  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const k=S.backups[+b.dataset.ver];b.textContent='Checking…';setTimeout(()=>{k.ver='Verified';audit('Verified backup',k.id);toast('Checksum matches: '+k.id);render()},800)});
@@ -820,6 +877,11 @@ const SERVICES=[
 ];
 SERVICES.forEach(s=>s.up=(100-s.days.filter(x=>x==='w').length*.21-s.days.filter(x=>x==='d').length*2).toFixed(2));
 const TESTS=[['Credential rules',12],['API key and token rules',8],['Personal information rules',10],['Payment card rules with checksum',6],['Government ID rules',4],['LLM response validation',8],['Allow, warn, block and override workflow',12],['Failure policy when Ollama is unavailable',4],['Policy sync and local cache',6]];
+const p95=a=>{if(!a.length)return 0;const v=a.map(e=>e.ms).sort((x,y)=>x-y);return v[Math.floor(v.length*.95)]};
+const targets=()=>{const ru=p95(CUR.filter(e=>e.method==='Rule')),ll=p95(CUR.filter(e=>e.method==='LLM'));
+ const T=[['Rule-based check, 95th percentile',ru+' ms','500 ms or less','NF-OP-01',ru/625],['Local LLM check, 95th percentile',(ll/1000).toFixed(1)+' s','5 s or less','NF-OP-02',ll/6250],['Dashboard availability, 30 days','99.79%','99% or more','NF-OP-03',(99.79-98.75)/1.25],['Detection accuracy','97.1%','95% or more','NF-OP-05',(97.1-90)/12.5],['False-positive rate','3.2%','5% or less','NF-OP-06',3.2/6.25],['Backup recovery point','24 h','24 h or less','NF-BR-04',.8]];
+ const tp=[.8,.8,.2,.4,.8,.8];
+ return T.map((t,i)=>`<div class="tg"><div class="row" style="gap:8px"><b>${t[0]}</b><span class="sp"></span><b class="num">${t[1]}</b></div><div class="tbar" data-tip="<b>${t[0]}</b><br>Now: ${t[1]}<br>Target: ${t[2]} (${t[3]})"><i style="width:${Math.min(100,t[4]*100)}%"></i><em style="left:${tp[i]*100}%"></em></div><div class="row hint" style="gap:8px;font-size:12px"><span>Target ${t[2]}</span><span class="sp"></span><span>${t[3]}</span></div></div>`).join('')};
 const LAT=Array.from({length:48},(_,i)=>Math.round(30+Math.sin(i/5)*8+rnd()*14+(i===31?60:0)));
 const vHealth=()=>{
  const cur=S.releases.find(r=>r.state==='Current');
@@ -829,12 +891,15 @@ const vHealth=()=>{
  <div class="card"><div class="row"><h2>Components</h2><span class="sp"></span><span class="leg" style="margin:0"><span><i class="sw" style="background:var(--green)"></i>Operational</span><span><i class="sw" style="background:var(--amber)"></i>Degraded</span><span><i class="sw" style="background:var(--red)"></i>Outage</span></span></div>
  ${SERVICES.map(s=>`<div class="svcx"><div class="row" style="gap:10px"><span class="dot" style="background:var(--${s.st==='ok'?'green':'amber'})"></span><div class="t"><b>${s.n}</b><span>${s.d}</span></div><span class="sp"></span><span class="hint">${s.up}% uptime</span><span class="pill ${s.st==='ok'?'ok':'warn'}">${s.st==='ok'?'Healthy':'Degraded'}</span></div>
  <div class="up">${s.days.map((x,i)=>`<i class="${x}" data-tip="<b>${short(dAgo(29-i))}</b><br>${x==='w'?'Degraded for part of the day':x==='d'?'Outage':'No incidents'}"></i>`).join('')}</div><div class="upx"><span>30 days ago</span><span>Today</span></div></div>`).join('')}</div>
+ <div class="grid g21" style="margin-top:18px"><div class="card"><div class="row"><h2>Performance and quality targets</h2><span class="sp"></span><span class="pill ok">${ic('check')}6 of 6 met</span></div><p class="hint" style="margin:-6px 0 6px">Measured against the nonfunctional requirements. Detection quality uses the approved synthetic test set.</p>${targets()}</div>
+ <div class="card"><h2>API protection</h2><p class="hint" style="margin:-6px 0 10px">Last 24 hours</p><div class="n" style="font-size:32px;font-weight:800;font-stretch:112%">${fmt(18422)}</div><p class="hint">requests checked for a valid token, role and schema</p>
+ <div class="svc" style="margin-top:8px"><div class="t"><b>Rejected: invalid or expired token</b><span>Returned 401</span></div><b>9</b></div><div class="svc"><div class="t"><b>Rejected: role not permitted</b><span>Returned 403 (F-SEC-08)</span></div><b>5</b></div><div class="svc"><div class="t"><b>Rejected: failed schema validation</b><span>Returned 400</span></div><b>3</b></div><div class="svc"><div class="t"><b>Rate limited</b><span>Over 120 requests a minute from one client (NF-NW-04)</span></div><b>6</b></div></div></div>
  <div class="grid g3" style="margin-top:18px"><div class="card"><h2>API response time</h2><p class="hint" style="margin:-6px 0 6px">Last 24 hours, every 30 minutes</p><div class="n" style="font-size:32px;font-weight:800;font-stretch:112%">38 ms</div>${spark(LAT,'var(--blue)')}<div class="upx"><span>24 h ago</span><span>Now</span></div><p class="hint" style="margin-top:8px">One spike to ${Math.max(...LAT)} ms at ${pad(new Date(Date.now()-17*18e5).getHours())}:00 during the nightly backup.</p></div>
- <div class="card"><h2>Installed versions</h2><table><tbody><tr><td>Browser extension (Manifest V3)</td><td class="num mono">${cur.v}</td></tr><tr><td>Dashboard</td><td class="num mono">${cur.v}</td></tr><tr><td>REST API</td><td class="num mono">${cur.v}</td></tr><tr><td>Database schema</td><td class="num mono">7</td></tr><tr><td>Approved local model</td><td class="num mono">llama3.2:3b</td></tr></tbody></table></div>
+ <div class="card"><h2>Installed versions</h2><table><tbody><tr><td>Browser extension (Manifest V3)</td><td class="num mono">${cur.v}</td></tr><tr><td>Dashboard</td><td class="num mono">${cur.v}</td></tr><tr><td>REST API</td><td class="num mono">${cur.v}</td></tr><tr><td>Database schema</td><td class="num mono">7</td></tr><tr><td>Approved local model</td><td class="num mono">llama3.2:3b</td></tr><tr><td>Local AI endpoint</td><td class="num mono">127.0.0.1:11434 · local only</td></tr><tr><td>Extension to dashboard</td><td class="num mono">HTTPS · TLS 1.3</td></tr></tbody></table></div>
  <div class="card"><h2>Approved releases</h2>${S.releases.map(r=>`<div class="svc"><div class="t"><b class="mono">${r.v}</b><span>Approved ${short(r.date)}</span></div>${r.state==='Current'?'<span class="pill ok">Current</span>':`<button class="btn ghost sm" data-rb="${r.v}">${ic('undo')}Roll back</button>`}</div>`).join('')}</div></div>
  <div class="grid g2" style="margin-top:18px"><div class="card"><div class="row"><h2>Automated self-tests</h2><span class="sp"></span><button class="btn pri sm" id="rt" ${t&&t.done<TESTS.length?'disabled':''}>${ic('play')}Run all tests</button></div>
  <div class="meter" style="margin:4px 0 8px"><i style="width:${passed/70*100}%;background:var(--green)"></i></div>
- <p class="hint" style="margin-bottom:6px">${t&&t.done<TESTS.length?`Running with synthetic test data… ${passed} of 70 passed`:`Last run ${t?'just now':short(dAgo(9))}: 70 of 70 passed`}</p>${trows}</div>
+ <p class="hint" style="margin-bottom:6px">${t&&t.done<TESTS.length?`Running with synthetic test data… ${passed} of 70 passed`:`Last run ${t?'just now':short(dAgo(9))}: 70 of 70 passed · regression suite runs after every software, browser, model or policy update`}</p>${trows}</div>
  <div class="card"><h2>Recent log entries</h2><div class="scroll"><table class="mono" style="font-size:12px"><tbody>
  <tr><td>09:41</td><td><span class="pill warn">WARN</span></td><td>local-analysis: client timeout after 5 s, policy "hold" applied</td></tr>
  <tr><td>09:30</td><td><span class="pill info">INFO</span></td><td>policy-sync: 4 clients updated to v${S.live}</td></tr>
@@ -874,7 +939,7 @@ const bindAccounts=()=>{
  document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{const a=S.accounts[+b.dataset.i],act=b.dataset.acc;
   const T={disable:['Disable account?','The administrator is signed out and cannot sign in until enabled again.','Disabled','danger'],enable:['Enable account?','The administrator can sign in again with their existing password and two-step sign-in.','Active','pri'],unlock:['Unlock account?','Clears the failed sign-in count. Confirm the person’s identity first.','Active','pri'],revoke:['Revoke invitation?','The invitation link stops working.','Revoked','danger']}[act];
   modal({title:T[0],tone:T[3]==='danger'?'bad':'info',icon:act==='unlock'?'lock':'users',ok:T[0].replace('?','').replace(' account',''),okCls:T[3],body:`<p><b class="mono">${esc(a.u)}</b> · ${ROLE[a.r]}</p><p style="margin-top:8px">${T[1]}</p>`,
-   onOk:()=>{const before=a.st;if(act==='revoke')S.accounts.splice(+b.dataset.i,1);else{a.st=T[2];delete a.note}audit(T[0].replace('?','').replace(/^\w/,c=>c.toUpperCase()),a.u,'Success',[['Account status',before,T[2]]]);toast(`${a.u}: ${T[2].toLowerCase()}`);render()}})});
+   onOk:()=>{const before=a.st,note=a.note,idx=+b.dataset.i;if(act==='revoke')S.accounts.splice(idx,1);else{a.st=T[2];delete a.note}setTimeout(()=>toast(`${a.u}: ${T[2].toLowerCase()}`,'check',act==='revoke'?()=>S.accounts.splice(idx,0,a):()=>{a.st=before;if(note)a.note=note}),0);audit(T[0].replace('?','').replace(/^\w/,c=>c.toUpperCase()),a.u,'Success',[['Account status',before,T[2]]]);render()}})});
 };
 
 const vDenied=route=>`<div class="denied"><div class="big bad">${ic('lock')}</div><h1>You don't have access to this page</h1>
@@ -976,6 +1041,140 @@ const vNav=()=>`<div class="stage"><div style="max-width:1280px;margin:0 auto"><
  <div class="card" style="margin-top:18px"><h2 style="margin-bottom:14px">End user (browser extension)</h2><figure>${userWND()}<figcaption>A prompt is always inspected before it can be released. Only an Allowed result or a permitted override reaches the AI site; any edit sends the prompt back through inspection.</figcaption></figure></div>
  <div class="card" style="margin-top:18px"><h2 style="margin-bottom:14px">Options presented to each type of user</h2><div class="scroll"><table class="stack"><thead><tr><th>User type</th><th>Window</th><th>Options</th></tr></thead><tbody>${OPTIONS.map(o=>`<tr><td>${o[0]}</td><td><b>${o[1]}</b></td><td>${o[2]}</td></tr>`).join('')}</tbody></table></div></div></div></div>`;
 
+
+/* requirements coverage */
+const RQ=[
+['F-OP-01','Install the extension in Chrome and Edge','popup','Extension popup: managed install, version'],
+['F-OP-02','Recognize a supported AI website','popup','Extension popup: "This site · Monitored"'],
+['F-OP-03','Monitor text typed or pasted into the prompt','checking','Checking banner'],
+['F-OP-04','Intercept the submission before it is sent','checking','Checking banner: message held'],
+['F-OP-05','Inspect with rule-based patterns','policies','Policies: rule-based categories'],
+['F-OP-06','Classify with a local LLM through Ollama','policy-editor','Rule editor: confidential information rule'],
+['F-OP-07','Classify by data category','policies','Policies: categories table'],
+['F-OP-08','Assign a risk level','policy-editor','Rule editor: risk level'],
+['F-OP-09','Decide allow, warn or block by policy','policy-editor','Rule editor: action'],
+['F-OP-10','Show progress while inspection runs','checking','Checking banner with progress bar'],
+['F-OP-11','Re-inspect an edited prompt','navigation','End-user navigation: edit → re-inspect'],
+['F-SEC-01','Detect personal information','policies','Policies: Personal information rule'],
+['F-SEC-02','Detect payment card numbers','policies','Policies: Payment card rule with checksum'],
+['F-SEC-03','Detect passwords, keys and tokens','policies','Policies: credential and API key rules'],
+['F-SEC-04','Detect confidential information in context','policies','Policies: local LLM rule'],
+['F-SEC-05','Block mandatory-policy violations','policy-editor','Rule editor: mandatory rules locked to Block'],
+['F-SEC-06','Allow overrides only when policy permits','policy-editor','Rule editor: override checkbox and preview'],
+['F-SEC-07','Authenticate administrators','login','Administrator sign-in'],
+['F-SEC-08','Role-based access control','accounts','Accounts and roles: permission matrix; Access denied'],
+['F-SEC-09','Reject unauthorized or invalid API requests','health','Health: API protection'],
+['F-SEC-10','Validate AI responses before use','health','Health: LLM response validation tests'],
+['F-SEC-11','Keep raw prompts out of reports','statistics','Statistics: counts only'],
+['F-BR-01','Create database backups','backup','Backup and restore: Create backup now'],
+['F-BR-02','Automated scheduled backups','backup','Backup and restore: Edit schedule'],
+['F-BR-03','Restore from a verified backup','backup','Backup and restore: Restore with checksum check'],
+['F-BR-04','Export and import policies','policies','Policies: Import and Export'],
+['F-BR-05','Verify backups with checksums','backup','Backup and restore: SHA-256 and Verify'],
+['F-BR-06','Roll back to an approved release','health','Health: Approved releases'],
+['F-SUP-01','Create, modify and manage policies','policies','Policies, Rule editor, Review and publish'],
+['F-SUP-02','Configure monitored websites','policies','Policies: Monitored websites'],
+['F-SUP-03','Configure categories and actions','policy-editor','Rule editor'],
+['F-SUP-04','Show detection statistics','statistics','Statistics'],
+['F-SUP-05','Record policy changes for audit','audit','Audit log with change details'],
+['F-SUP-06','Diagnostics and health checks','health','Health: components and Run health check'],
+['F-SUP-07','Automated tests for rules and workflows','health','Health: automated self-tests'],
+['F-SUP-08','Privacy-preserving operational logs','health','Health: recent log entries'],
+['F-SUP-09','Configure detection retention','retention','Retention settings'],
+['F-PLT-01','Use Chromium Manifest V3','health','Health: installed versions'],
+['F-PLT-02','Integrate with local Ollama','health','Health: local AI endpoint and model'],
+['F-PLT-03','Dashboard runs in a web browser','home','Dashboard home'],
+['F-NW-01','REST APIs between components','health','Health: Dashboard REST API status'],
+['F-NW-02','Reach Ollama through an approved local endpoint','health','Health: 127.0.0.1, local only'],
+['F-NW-03','Synchronize policies to extensions','home','Dashboard home: extensions synced'],
+['F-NW-04','Cache the last approved policy','popup','Extension popup: policy version and sync'],
+['F-NW-05','Keep rule checks running offline','policies','Policies: failure behavior, mandatory rules always run'],
+['F-NW-06','Queue metadata during outages','popup','Extension popup: events waiting to upload'],
+['F-NW-07','Detect local service failure and apply policy','policies','Policies: When local analysis is unavailable'],
+['F-USR-01','Clear warnings','policy-editor','Rule editor: user preview'],
+['F-USR-02','Name the category, never the sensitive text','policy-editor','Rule editor: user preview'],
+['F-USR-03','Give steps to fix the prompt','policy-editor','Rule editor: steps shown to the user'],
+['F-USR-04','Let users revise and try again','policy-editor','Rule editor: Revise button in preview'],
+['F-USR-05','Intuitive dashboard','home','Dashboard home, Ctrl K, tour, help'],
+['F-USR-06','Tell users when local services are down','popup','Extension popup: unavailable variant'],
+['F-ORA-01','Events hold category, risk, action and time','home','Dashboard home: recent detections'],
+['F-ORA-02','Filter statistics by category, risk, action and date','statistics','Statistics: filters and presets'],
+['F-ORA-03','Remove expired records automatically','retention','Retention: daily purge'],
+['F-ORA-04','Show the installed version','health','Health: installed versions'],
+['F-ORA-05','Configure failure behavior','policies','Policies: failure behavior'],
+['NF-OP-01','Rule check within 500 ms','health','Health: performance targets'],
+['NF-OP-02','LLM check within 5 s','health','Health: performance targets'],
+['NF-OP-03','Dashboard 99% available','health','Health: uptime and targets'],
+['NF-OP-04','No noticeable browser slowdown','statistics','Statistics: check time by method'],
+['NF-OP-05','95% detection accuracy','health','Health: performance targets'],
+['NF-OP-06','False positives 5% or less','health','Health: performance targets'],
+['NF-SEC-01','Inspect only on the user’s device','checking','Checking banner: "checked on this device"'],
+['NF-SEC-02','No raw prompts in logs or databases','audit','Audit log and statistics privacy notes'],
+['NF-SEC-03','HTTPS with TLS 1.2 or higher','health','Health: extension to dashboard, TLS 1.3'],
+['NF-SEC-04','Admin functions need sign-in and permission','login','Administrator sign-in'],
+['NF-SEC-05','Least privilege','accounts','Accounts and roles: one role per account'],
+['NF-SEC-06','Protect admin credentials','accounts','Accounts and roles: two-step sign-in, lockout'],
+['NF-SEC-07','Local AI service not publicly reachable','health','Health: local AI endpoint, local only'],
+['NF-SEC-08','LLM never overrides a mandatory block','policy-editor','Rule editor: local LLM rule note'],
+['NF-CMP-01','Collect only necessary metadata','home','Dashboard home: event fields'],
+['NF-CMP-02','Synthetic data only','health','Self-tests and all prototype data are synthetic'],
+['NF-BR-01','Daily backups','backup','Backup and restore: daily schedule'],
+['NF-BR-02','Encrypted, kept 30 days','backup','Backup and restore: AES-256, 30 days'],
+['NF-BR-03','Integrity check before restore','backup','Restore confirmation: checksum verified'],
+['NF-BR-04','RTO 4 h, RPO 24 h','backup','Backup and restore: recovery objectives'],
+['NF-BR-05','No raw prompts in backups','backup','Backup and restore: privacy note'],
+['NF-SUP-01','Health, errors and statistics available','health','Health and Statistics'],
+['NF-SUP-02','User and admin documentation','','Delivered as documents, not a screen','proc'],
+['NF-SUP-03','Health checks for services','health','Health: Run health check'],
+['NF-SUP-04','Changes tracked in version control','','Git repository','proc'],
+['NF-SUP-05','Regression tests after updates','health','Health: self-tests note'],
+['NF-PLT-01','Chrome and Edge via Manifest V3','health','Health: installed versions'],
+['NF-PLT-02','Windows 11 test platform','','Test environment','proc'],
+['NF-PLT-03','Hardware able to run the local model','','Test environment','proc'],
+['NF-PLT-04','Modular architecture','','System design (Section 3.3)','proc'],
+['NF-NW-01','Local inspection works without the dashboard','policies','Policies: mandatory rules always run'],
+['NF-NW-02','Ollama over an approved local interface','health','Health: local AI endpoint'],
+['NF-NW-03','Internet access for ChatGPT and dashboard','','Network environment','proc'],
+['NF-NW-04','Rate limiting and request validation','health','Health: API protection'],
+['NF-NW-05','Keep the last policy when offline','home','Dashboard home: offline extensions keep last policy'],
+['NF-REL-01','Documented fail-open or fail-closed','policies','Policies: failure behavior'],
+['NF-REL-02','Mandatory rules run when AI is down','policies','Policies: failure behavior'],
+['NF-USR-01','Warnings understandable without expertise','policy-editor','Rule editor: plain-language preview'],
+['NF-USR-02','Readable, high contrast, keyboard, clear navigation','navigation','Keyboard shortcuts (?), skip link, navigation diagrams'],
+['NF-EXT-01','Room for more sites and categories','policies','Policies: Add a site, category rules']
+];
+const RQS={f:'all',q:''};
+const vReq=()=>{const F=RQ.filter(r=>!r[0].startsWith('NF')),N=RQ.filter(r=>r[0].startsWith('NF')),proc=RQ.filter(r=>r[4]==='proc');
+ const rows=RQ.filter(r=>(RQS.f==='all'||(RQS.f==='f'?!r[0].startsWith('NF'):r[0].startsWith('NF')))&&(!RQS.q||(r[0]+r[1]+r[3]).toLowerCase().includes(RQS.q.toLowerCase())));
+ return `<div class="stage"><div style="max-width:1180px;margin:0 auto"><div class="row" style="margin-bottom:16px"><a class="btn ghost sm" href="#screens">← Screen index</a></div>
+ <h1>Requirements coverage</h1><p class="hint" style="margin:8px 0 22px;max-width:80ch">Every functional and nonfunctional requirement from Section 3.1, and the screen where the prototype meets it. Click a screen to open it.</p>
+ <div class="grid g3">${kpi('k-ok','Functional requirements',`${F.length} of ${F.length}`,'Shown in the prototype')}${kpi('k-ok','Nonfunctional, shown in screens',`${N.length-proc.length} of ${N.length}`,'Targets, security and usability')}${kpi('k-neu','Met outside the UI',proc.length,'Documentation, version control, test environment')}</div>
+ <div class="card" style="margin-top:18px"><div class="row" style="margin-bottom:14px;align-items:flex-end"><div class="seg sm">${[['all','All '+RQ.length],['f','Functional '+F.length],['n','Nonfunctional '+N.length]].map(([v,t])=>`<button class="${RQS.f===v?'on':''}" data-rf="${v}">${t}</button>`).join('')}</div><span class="sp"></span><div style="width:min(340px,100%)"><label for="rqq">Search</label><input id="rqq" value="${esc(RQS.q)}" placeholder="ID or keyword, e.g. backup"></div></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Requirement</th><th>Where it is met</th><th>Status</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td class="mono"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]?`<a href="#${r[2]}">${r[3]}</a>`:r[3]}</td><td>${r[4]==='proc'?'<span class="pill neu">Outside the UI</span>':`<span class="pill ok">${ic('check')}Shown</span>`}</td></tr>`).join('')||`<tr><td colspan="4">${emptyState('No requirements match','Try another ID or keyword.')}</td></tr>`}</tbody></table></div></div></div></div>`};
+const bindReq=()=>{document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{RQS.f=b.dataset.rf;render()});$('#rqq').oninput=e=>{RQS.q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#rqq');i.focus();i.setSelectionRange(pos,pos)}};
+
+/* empty state, tour, help */
+const emptyState=(t,s,btn)=>`<div class="emp"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="14" width="74" height="56" rx="8" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/><rect x="24" y="28" width="40" height="6" rx="3" fill="var(--line)"/><rect x="24" y="42" width="54" height="6" rx="3" fill="var(--line)"/><circle cx="82" cy="56" r="16" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/><path d="M93 67l12 12" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></svg><b>${t}</b><span class="hint">${s}</span>${btn?`<button type="button" class="btn ghost sm" id="${btn}">Reset filters</button>`:''}</div>`;
+const TOUR=()=>[['.side','Your menu',`Only the tools for a ${ROLE[S.role].toLowerCase()} appear here. The server checks your role again on every request.`],
+ ['#sbtn','Search or jump','Press Ctrl K anywhere to open any page or action you are allowed to use.'],
+ ['#bell','Notifications','Alerts that need your attention. Click one to open the page it refers to.'],
+ ['.kpi','Key numbers','Each card compares the last 30 days with the 30 days before. Green means better, red means worse.'],
+ [S.role==='E2'?'.chart':'.svc',S.role==='E2'?'Trends you can explore':'Service status',S.role==='E2'?'Hover any day to see exact counts. The dashed line is the 7-day average.':'Each service shows its live state. Open Health and diagnostics for uptime and tests.'],
+ ['#helpb','Help is always here','Press ? for keyboard shortcuts, the tour and the requirements coverage page.']];
+const tour=(i=0)=>{const st=TOUR(),s=st[i],el=$(s[0]);if(!el){$('#modal').innerHTML='';return}
+ el.scrollIntoView({block:'nearest'});
+ const r=el.getBoundingClientRect(),W=330,pad=10,cy=Math.min(r.bottom,innerHeight);
+ let x,y;if(r.right+W+24<innerWidth){x=r.right+16;y=Math.max(12,Math.min(r.top,innerHeight-230))}else if(cy+220<innerHeight){x=Math.max(12,Math.min(r.left,innerWidth-W-12));y=cy+14}else{x=Math.max(12,Math.min(r.left,innerWidth-W-12));y=Math.max(12,r.top-230)}
+ $('#modal').innerHTML=`<div class="tourov"><div class="spot" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${Math.min(r.height,innerHeight-r.top)+pad*2}px"></div>
+ <div class="tpop" role="dialog" aria-modal="true" aria-labelledby="tpt" style="left:${x}px;top:${y}px;width:${W}px"><div class="tdots">${st.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}<span class="sp"></span><small>${i+1} of ${st.length}</small></div><h3 id="tpt">${s[1]}</h3><p>${s[2]}</p>
+ <div class="row" style="margin-top:14px"><button class="btn ghost sm" id="tsk">Skip</button><span class="sp"></span>${i?'<button class="btn ghost sm" id="tbk">Back</button>':''}<button class="btn pri sm" id="tnx">${i===st.length-1?'Finish':'Next'}</button></div></div></div>`;
+ const close=()=>{$('#modal').innerHTML=''};$('#tsk').onclick=close;$('#tbk')&&($('#tbk').onclick=()=>tour(i-1));$('#tnx').onclick=()=>i===st.length-1?(close(),toast('Tour finished. Press ? any time for help.','info')):tour(i+1);
+ $('.tourov').onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight'&&i<st.length-1)tour(i+1);if(e.key==='ArrowLeft'&&i)tour(i-1)};$('#tnx').focus()};
+const help=()=>modal({title:'Help and keyboard shortcuts',icon:'info',ok:'',cancel:'Close',body:`<table><tbody>${[['Ctrl K','Search pages and actions'],['?','Open this help'],['Esc','Close a dialog, drawer or tour'],['↑ ↓ and Enter','Move and choose in the command palette'],['Enter','Open the selected audit log row'],['Tab','Move between controls; focus is always visible']].map(r=>`<tr><td style="width:40%"><kbd>${r[0]}</kbd></td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+ <div class="grid g3" style="margin-top:16px;gap:10px"><button class="btn ghost sm" id="h1">${ic('play')}Take the tour</button><a class="btn ghost sm" href="#requirements">${ic('check')}Requirements</a><a class="btn ghost sm" href="#navigation">${ic('map')}Navigation</a></div>`});
+addEventListener('keydown',e=>{if(e.key==='?'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')&&S.role&&!$('#modal').innerHTML){e.preventDefault();help();setTimeout(()=>{$('#h1')&&($('#h1').onclick=()=>{$('#modal').innerHTML='';go('home');setTimeout(()=>tour(0),120)})},0)}});
+
 const SCREENS=[
  ['login','Administrator login','Entry point for E2 and E3 (UC-06)'],['home','Dashboard home','KPIs, trend and outcome charts'],
  ['policies','Policy management','Rules, sites, failure policy (UC-07)'],['policy-editor','Rule editor','Edit a rule with live user preview'],
@@ -985,25 +1184,29 @@ const SCREENS=[
  ['health','Health and diagnostics','Uptime, tests, rollback (UC-12)'],['accounts','Accounts and roles','Accounts and permission matrix (F-SEC-08)'],
  ['palette-demo','Command palette','Ctrl K quick navigation'],['notifications-demo','Notifications','Alerts for the signed-in role'],
  ['checking','Checking banner','End user, prompt held (F-OP-10)'],['popup','Extension popup','End user status and help'],
- ['navigation','Window navigation diagrams','Both user types, with options table']
+ ['navigation','Window navigation diagrams','Both user types, with options table'],
+ ['requirements','Requirements coverage','Every requirement mapped to its screen'],['tour-demo','Guided tour','First-time walkthrough of the dashboard']
 ];
 const vScreens=()=>`<div class="stage"><div style="max-width:1100px;margin:0 auto"><h1>Prototype screens</h1><p class="hint" style="margin:8px 0 22px">Open any screen. Admin screens sign you in with the right demo role automatically. Signed in, press Ctrl K to jump anywhere. All data is synthetic.</p>
  <div class="screens">${SCREENS.map(([h,t,s])=>`<a href="#${h}"><b>${t}</b><span>${s}</span></a>`).join('')}<a href="#denied-demo"><b>Access denied</b><span>System admin opens Policies (F-SEC-08)</span></a></div></div></div>`;
 
 /* ---------- router ---------- */
-const BIND={login:bindLogin,policies:bindPolicies,'policy-editor':bindEditor,statistics:bindStats,audit:bindAudit,retention:bindRetention,backup:bindBackup,health:bindHealth,accounts:bindAccounts};
+const BIND={requirements:bindReq,login:bindLogin,policies:bindPolicies,'policy-editor':bindEditor,statistics:bindStats,audit:bindAudit,retention:bindRetention,backup:bindBackup,health:bindHealth,accounts:bindAccounts};
 const PAGE={home:vHome,policies:vPolicies,'policy-editor':vEditor,statistics:vStats,audit:vAudit,retention:vRetention,backup:vBackup,health:vHealth,accounts:vAccounts};
-const PUB={login:vLogin,screens:vScreens,popup:vPopup,checking:vChecking,navigation:vNav};
+const PUB={login:vLogin,screens:vScreens,popup:vPopup,checking:vChecking,navigation:vNav,requirements:vReq};
 const as=role=>{S.role=role;S.user=role==='E2'?'sec.admin01':'sys.admin01';store.set('role',S.role);store.set('user',S.user)};
 const DEMOS={
  'denied-demo':{to:'policies',role:'E3'},
  'review-demo':{to:'policies',role:'E2',pre:()=>{const p=S.rules.find(r=>r.id==='pii');p.override=false;p.risk='High';const c=S.rules.find(r=>r.id==='conf');c.threshold=65;if(!S.sites.some(s=>s.host==='chat.example.com'))S.sites.push({host:'chat.example.com',status:'Draft – needs site adapter',added:'v1.5'});touchDraft()},post:publish},
  'audit-detail-demo':{to:'audit',role:'E2',post:()=>auditDetail(S.audit.find(a=>a.act==='Published policy'&&a.target==='v1.4').id)},
  'palette-demo':{to:'home',role:'E2',post:palette},
+ 'tour-demo':{to:'home',role:'E2',post:()=>setTimeout(()=>tour(0),60)},
  'notifications-demo':{to:'home',role:'E2',post:()=>setTimeout(notesPanel,0)}
 };
+let ENTER=false,lastRoute=null;
 const render=()=>{
  let route=location.hash.slice(1)||'login',demo=DEMOS[route];
+ ENTER=(demo?demo.to:route)!==lastRoute;lastRoute=demo?demo.to:route;
  if(demo){if(S.role!==demo.role)as(demo.role);demo.pre?.();history.replaceState(null,'','#'+demo.to);route=demo.to}
  const R=ROUTES[route];
  if(!R){location.hash='screens';return}
@@ -1012,7 +1215,7 @@ const render=()=>{
  if(!R.roles.includes(S.role)){$('#app').innerHTML=shell(route,vDenied(route));
   if(!S.audit[0]||S.audit[0].act!=='Opened '+R.t)audit('Opened '+R.t,'Role not permitted','Rejected')}
  else{$('#app').innerHTML=shell(route,PAGE[route]());BIND[route]?.()}
- $('#signout').onclick=signout;$('#sbtn').onclick=palette;
+ $('#signout').onclick=signout;$('#sbtn').onclick=palette;$('#helpb').onclick=()=>{help();$('#h1').onclick=()=>{$('#modal').innerHTML='';go('home');setTimeout(()=>tour(0),120)}};$('#tourb')&&($('#tourb').onclick=()=>tour(0));
  $('#bell').onclick=e=>{e.stopPropagation();if($('#np').innerHTML){$('#np').innerHTML='';$('#bell').setAttribute('aria-expanded','false')}else notesPanel()};
  demo?.post?.();
 };
@@ -1020,7 +1223,10 @@ const tip=$('#tip');
 document.addEventListener('pointerover',e=>{const t=e.target.closest?.('[data-tip]');if(!t){tip.hidden=true;return}tip.innerHTML=t.dataset.tip;tip.hidden=false});
 document.addEventListener('pointermove',e=>{if(tip.hidden)return;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY-h-12;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y<8)y=e.clientY+18;tip.style.transform=`translate(${x}px,${y}px)`});
 addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
-addEventListener('hashchange',()=>{$('#modal').innerHTML='';tip.hidden=true;render();scrollTo(0,0)});
+addEventListener('hashchange',e=>{
+ if(lastRoute==='policy-editor'&&isDirty()&&!window._leave){const to=location.hash;history.replaceState(null,'','#policy-editor');
+  modal({title:'Discard unsaved changes?',tone:'warn',icon:'edit',ok:'Discard changes',okCls:'danger',cancel:'Keep editing',body:`<p>Your edits to <b>${esc(edit.name)}</b> have not been saved to the draft.</p>`,onOk:()=>{edit=null;window._leave=1;location.hash=to.slice(1);setTimeout(()=>window._leave=0,50)}});return}
+ $('#modal').innerHTML='';tip.hidden=true;render();scrollTo(0,0)});
 render();
 }
 </script>
