@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DLP admin dashboard prototype</title>
+<meta name="claude:search" content="Clickable prototype of the administrator dashboard for a data loss prevention browser extension that checks AI chat prompts. Screens cover sign-in, dashboard home, policy management and editor, statistics, audit log, retention, backup and restore, health and diagnostics, the extension popup, a checking banner and window navigation diagrams. Black sidebar, white panels, green, amber and red states.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,500;62..125,600;62..125,700;112,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f4f2,#0e0e0e);--panel:light-dark(#fff,#181818);--ink:light-dark(#111,#f1f1ee);--mute:light-dark(#5d5d5a,#a3a39e);
+--line:light-dark(#e1e1dc,#2c2c2a);--soft:light-dark(#f7f7f5,#202020);--side:#0e0e0e;--sideink:#f1f1ee;
+--red:light-dark(#c8102e,#ff5a6e);--redbg:light-dark(#fdecee,#3a1419);--amber:light-dark(#9a5b00,#f3b146);--amberbg:light-dark(#fff4e0,#382a10);
+--green:light-dark(#0a7a3b,#4fd28a);--greenbg:light-dark(#e6f5ec,#10301f);--blue:light-dark(#0b4f8a,#7cb6f0);--bluebg:light-dark(#e8f0f8,#132536);
+--accent:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+h1{font-size:clamp(26px,3vw,36px);font-weight:800;font-stretch:112%;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-height:44px;width:100%}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.hint{color:var(--mute);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--ink);color:var(--panel)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill svg.i{width:14px;height:14px}
+.ok{background:var(--greenbg);color:var(--green)}.warn{background:var(--amberbg);color:var(--amber)}.bad{background:var(--redbg);color:var(--red)}.info{background:var(--bluebg);color:var(--blue)}.neu{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+/* shell */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--sideink);display:flex;flex-direction:column;padding:20px 14px;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;font-weight:800;font-stretch:112%;font-size:17px;line-height:1.1}
+.brand small{display:block;font-weight:500;font-stretch:100%;font-size:12px;color:#a3a39e}
+.brand .mk{width:36px;height:36px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.brand .mk svg{width:22px;height:22px;stroke:#fff}
+.navh{font-size:12px;color:#8d8d88;padding:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;text-decoration:none;color:#d7d7d2;font-weight:500;min-height:44px}
+.nav:hover{background:#1f1f1f}
+.nav.on{background:#fff;color:#111;font-weight:700}
+.side .foot{margin-top:auto;font-size:12px;color:#8d8d88;padding:12px 10px 0;border-top:1px solid #2a2a2a}
+.side .foot a{color:#d7d7d2}
+.top{display:flex;align-items:center;gap:14px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.crumb{color:var(--mute);font-size:14px}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--panel);display:grid;place-items:center;font-weight:700;font-size:13px}
+.who b{display:block;font-size:14px;line-height:1.2}.who span{font-size:12px;color:var(--mute)}
+.content{padding:26px 28px 48px;max-width:1280px}
+.head{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
+.head p{color:var(--mute);margin-top:8px;max-width:70ch}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g12{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card>h2,.card>.row:first-child{margin-bottom:14px}
+.kpi .n{font-size:40px;font-weight:800;font-stretch:112%;line-height:1;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.kpi .l{font-weight:600;color:var(--mute);font-size:14px}
+.kpi .d{font-size:13px;color:var(--mute)}
+.kpi.k-warn{border-top:4px solid var(--amber)}.kpi.k-bad{border-top:4px solid var(--red)}.kpi.k-ok{border-top:4px solid var(--green)}.kpi.k-neu{border-top:4px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.privacy{display:flex;gap:10px;align-items:flex-start;background:var(--bluebg);color:var(--blue);border-radius:8px;padding:12px 14px;font-size:14px}
+.svc{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.svc:last-child{border-bottom:0}
+.svc .t{flex:1}.svc .t b{display:block;font-size:14px}.svc .t span{font-size:13px;color:var(--mute)}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:14px;background:var(--soft);border-radius:3px;overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%}
+.cols{display:flex;align-items:flex-end;gap:4px;height:190px;padding-top:10px;border-bottom:1px solid var(--line)}
+.cols .c{flex:1;display:flex;flex-direction:column-reverse;height:100%;gap:1px}
+.cols .c i{display:block;border-radius:2px 2px 0 0}
+.xax{display:flex;gap:4px;font-size:12px;color:var(--mute);margin-top:6px}.xax span{flex:1;text-align:center}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}.leg span{display:inline-flex;gap:6px;align-items:center}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:12px;align-items:end}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{margin:0;display:flex;align-items:center;gap:6px;padding:0 16px;min-height:44px;cursor:pointer;border-right:1px solid var(--line);font-weight:600}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg input:checked+span{text-decoration:underline;text-underline-offset:4px}
+.seg label:has(input:checked){background:var(--ink);color:var(--panel)}
+.seg label:has(input:disabled){opacity:.4;cursor:not-allowed}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:-3px}
+.field{margin-bottom:16px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.check input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;font-weight:500;cursor:pointer}
+.radio input{width:20px;height:20px;min-height:0;margin-top:2px;flex:none}
+.radio b{display:block}
+.radio:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs a{padding:10px 14px;text-decoration:none;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--ink);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+/* extension panel (same layout as the end-user prototype) */
+.xp{width:min(380px,100%);background:var(--panel);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden;border:1px solid var(--line);font-size:14px}
+.xp .tb{display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:700;color:#fff}
+.xp .tb svg{stroke:#fff}
+.xp.s-warn .tb{background:#b26a00}.xp.s-bad .tb{background:#c8102e}.xp.s-ok .tb{background:#0a7a3b}.xp.s-neu .tb{background:#3d3d3b}
+.xp .bd{padding:14px}
+.xp ol{margin:8px 0 0;padding-left:20px}
+.xp .ac{display:flex;gap:8px;justify-content:flex-end;padding:0 14px 14px}
+.prog{height:4px;background:var(--soft);border-radius:2px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:40%;background:#3d3d3b;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.prog i,.spin{animation:none}}
+/* modal + toast */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:50}
+.md{background:var(--panel);border-radius:12px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.md .mh{display:flex;gap:12px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.md .mb{padding:18px 22px}
+.md .mf{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);background:var(--soft);flex-wrap:wrap}
+.md pre{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px;max-height:300px;overflow:auto;font-size:12px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--panel);padding:12px 16px;border-radius:8px;font-weight:600;z-index:60;display:flex;gap:10px;align-items:center;max-width:min(420px,calc(100vw - 40px))}
+.steps{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:flex;gap:10px;align-items:center;font-size:14px}
+/* login */
+.login{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100vh}
+.lart{background:var(--side);color:#f1f1ee;padding:56px clamp(24px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:28px;position:relative;overflow:hidden}
+.lart h1{font-size:clamp(34px,4.4vw,52px);line-height:1.05}
+.lart p{color:#c9c9c4;font-size:17px;max-width:46ch}
+.lart ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.lart li{display:flex;gap:12px;align-items:flex-start;color:#e6e6e1}
+.lart li svg{stroke:var(--accent);margin-top:2px}
+.lform{display:grid;place-items:center;padding:40px 20px}
+.lform form{width:min(420px,100%)}
+.err{background:var(--redbg);color:var(--red);border-radius:6px;padding:10px 12px;font-size:14px;display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:22px 0 12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+/* browser mock */
+.stage{min-height:100vh;padding:28px clamp(12px,3vw,40px);background:var(--bg)}
+.bw{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.12);max-width:1280px;margin:0 auto}
+.bbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.bbar .dots{display:flex;gap:6px}.bbar .dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.url{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.xbtn{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--accent);border:0;cursor:pointer}
+.xbtn svg{stroke:#fff}
+.xbtn.on{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--accent)}
+.chat{position:relative;min-height:620px;display:flex;flex-direction:column}
+.chat .msgs{flex:1;padding:40px clamp(16px,8vw,140px) 20px;display:flex;flex-direction:column;gap:18px}
+.bub{align-self:flex-end;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 14px;max-width:60%}
+.ans{max-width:70%;color:var(--mute)}
+.ans .ln{height:10px;background:var(--soft);border-radius:4px;margin:8px 0}
+.cbox{margin:0 clamp(16px,8vw,140px) 28px;border:1px solid var(--line);border-radius:18px;padding:12px 12px 12px 18px;display:flex;gap:10px;align-items:flex-end;background:var(--panel)}
+.cbox .tx{flex:1;padding:8px 0}
+.send{width:40px;height:40px;border-radius:50%;background:var(--ink);display:grid;place-items:center;opacity:.35}
+.send svg{stroke:var(--panel)}
+.dock{position:absolute;right:20px;bottom:110px}
+.pop{position:absolute;right:14px;top:8px;z-index:3}
+.popup{width:340px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.22);overflow:hidden;font-size:14px}
+.popup .ph{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.popup .ph .mk{width:32px;height:32px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.popup .ph .mk svg{stroke:#fff;width:18px;height:18px}
+.popup .st{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.popup .st .big{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.popup .st .big svg{width:24px;height:24px}
+.popup dl{margin:0;padding:4px 16px 8px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:13px}
+.popup dt{color:var(--mute)}.popup dd{margin:0;font-weight:600;text-align:right}
+.popup .how{padding:12px 16px;border-top:1px solid var(--line);background:var(--soft)}
+.popup .how div{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:13px}
+.popup .pf{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+/* diagram */
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{color:var(--mute);font-size:14px;margin-top:12px;max-width:90ch}
+.dg text{font-family:Archivo,system-ui,sans-serif;fill:currentColor}
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.screens a{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-height:44px}
+.screens a:hover{border-color:var(--ink)}
+.screens b{display:block;margin-bottom:4px}
+.screens span{font-size:13px;color:var(--mute)}
+.denied{max-width:560px;margin:60px auto;text-align:center}
+.denied .big{width:72px;height:72px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center}
+.denied .big svg{width:36px;height:36px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.g21,.g12,.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side .navh,.side .foot{display:none}.brand{width:100%}.login{grid-template-columns:minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}.content{padding:20px 16px 40px}.top{padding:12px 16px}.dock{position:static;margin:0 16px 16px}.pop{position:static;margin:12px}.popup{width:100%}}
+@media(max-width:600px){.g4{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,1fr) 3em}.bar .tr{grid-column:1/-1;order:3}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><p style="padding:24px">Loading the DLP administrator dashboard prototype…</p></div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+policy:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+pulse:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+check:'<path d="M5 12l5 5L20 7"/>',
+warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 18h.01"/>',
+stop:'<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M8 12h8"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+down:'<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>',
+up:'<path d="M12 20V8M6 14l6-6 6 6M4 4h16"/>',
+undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+play:'<path d="M7 4l13 8-13 8z"/>',
+refresh:'<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>',
+send:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+map:'<rect x="3" y="3" width="7" height="6"/><rect x="14" y="3" width="7" height="6"/><rect x="8" y="15" width="8" height="6"/><path d="M6.5 9v3h11V9M12 12v3"/>',
+grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+puzzle:'<path d="M10 3h4v3a2 2 0 104 0V3h3v7h-3a2 2 0 100 4h3v7h-7v-3a2 2 0 10-4 0v3H3v-7h3a2 2 0 100-4H3V3z"/>'
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const fmt=n=>n.toLocaleString('en-US');
+const pad=n=>String(n).padStart(2,'0');
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const dAgo=(n,h=0,m=0)=>{const d=new Date(TODAY);d.setDate(d.getDate()-n);d.setHours(h,m);return d};
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dt=d=>`${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const short=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+let seed=20261218;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const hex=n=>Array.from({length:n},()=>'0123456789abcdef'[Math.floor(rnd()*16)]).join('');
+const store={get(k,d){try{const v=sessionStorage.getItem('dlp-'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{sessionStorage.setItem('dlp-'+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- sample data (synthetic) ---------- */
+const RULES=[
+ {id:'cred',name:'Password or credential',method:'Rule-based pattern',risk:'High',action:'Block',override:false,mandatory:true,w:22},
+ {id:'api',name:'API key or access token',method:'Rule-based pattern',risk:'High',action:'Block',override:false,mandatory:true,w:10},
+ {id:'gov',name:'Government ID number',method:'Rule-based pattern',risk:'High',action:'Block',override:false,mandatory:true,w:6},
+ {id:'card',name:'Payment card number',method:'Rule-based pattern + checksum',risk:'Medium',action:'Warn',override:true,mandatory:false,w:14},
+ {id:'pii',name:'Personal information',method:'Rule-based pattern',risk:'Medium',action:'Warn',override:true,mandatory:false,w:30},
+ {id:'conf',name:'Confidential organizational information',method:'Local LLM classification (Ollama)',risk:'Medium',action:'Warn',override:true,mandatory:false,threshold:70,w:18}
+].map(r=>({...r,steps:'Remove or replace the sensitive details.\nUse made-up sample values and send again.'}));
+const DEFAULT_STEPS={cred:'Delete the password or secret from your message.\nDescribe the problem without the real value and send again.',api:'Delete the key or token from your message.\nUse a placeholder such as YOUR_API_KEY and send again.'};
+RULES.forEach(r=>{if(DEFAULT_STEPS[r.id])r.steps=DEFAULT_STEPS[r.id]});
+const catName=id=>RULES.find(r=>r.id===id).name;
+const EVENTS=[];const DAILY=[];
+for(let d=29;d>=0;d--){
+ const inspected=130+Math.floor(rnd()*55);let flagged=8+Math.floor(rnd()*10);if([0,6].includes(dAgo(d).getDay())){flagged=Math.max(2,flagged-7)}
+ DAILY.push({date:dAgo(d),inspected:[0,6].includes(dAgo(d).getDay())?Math.floor(inspected/3):inspected,svc:rnd()<.3?1:0});
+ for(let k=0;k<flagged;k++){
+  let x=rnd()*100,r=RULES[0];for(const c of RULES){if(x<c.w){r=c;break}x-=c.w}
+  const risk=r.id==='pii'?(rnd()<.35?'Low':'Medium'):r.id==='conf'?(rnd()<.3?'High':'Medium'):r.risk;
+  const llm=r.id==='conf';
+  EVENTS.push({t:dAgo(d,8+Math.floor(rnd()*10),Math.floor(rnd()*60)),cat:r.id,risk,action:r.action,over:r.action==='Warn'&&rnd()<.13,ms:Math.round(llm?520+rnd()*1100:35+rnd()*150),method:llm?'LLM':'Rule'});
+ }
+}
+EVENTS.sort((a,b)=>b.t-a.t);
+const totalInspected=DAILY.reduce((s,d)=>s+d.inspected,0);
+const svcIssues=DAILY.reduce((s,d)=>s+d.svc,0);
+
+const S={
+ role:store.get('role',null),user:store.get('user',null),
+ rules:JSON.parse(JSON.stringify(RULES)),
+ sites:[{host:'chatgpt.com',status:'Monitored',added:'v1.0'},{host:'chat.openai.com',status:'Monitored',added:'v1.0'}],
+ failure:'closed',live:'1.4',draft:null,
+ editId:'card',
+ filt:{cat:'all',risk:'all',action:'all',from:ymd(dAgo(29)),to:ymd(TODAY)},
+ retention:{events:90,audit:365,time:'03:00'},hist:420,
+ backups:[],tests:null,
+ releases:[{v:'0.9.2',date:dAgo(9),state:'Current'},{v:'0.9.1',date:dAgo(30),state:'Approved'},{v:'0.9.0',date:dAgo(52),state:'Approved'}],
+ audit:[]
+};
+for(let i=0;i<7;i++)S.backups.push({id:'BK-'+ymd(dAgo(i)).replace(/-/g,'')+'-0200',t:dAgo(i,2,0),type:'Scheduled',size:(18.1+i*-.06+rnd()*.2).toFixed(1)+' MB',sum:hex(64),ver:'Verified'});
+S.backups.splice(2,0,{id:'BK-'+ymd(dAgo(1)).replace(/-/g,'')+'-1412',t:dAgo(1,14,12),type:'Manual (before policy v1.4)',size:'18.2 MB',sum:hex(64),ver:'Verified'});
+const A=(d,h,m,who,role,act,target,res='Success')=>S.audit.push({t:dAgo(d,h,m),who,role,act,target,res});
+A(0,9,12,'sec.admin01','Security admin','Signed in','Dashboard');
+A(0,2,0,'system','Scheduler','Backup created and verified',S.backups[0].id);
+A(1,16,40,'sec.admin02','Security admin','Viewed statistics','Last 30 days, all categories');
+A(1,14,30,'sec.admin01','Security admin','Published policy','v1.4 (override disabled for API key or access token)');
+A(1,14,12,'sys.admin01','System admin','Manual backup created',S.backups[2].id);
+A(2,11,5,'sec.admin01','Security admin','Edited rule','Payment card number: action Block → Warn, override allowed');
+A(2,10,58,'unknown','—','Sign-in failed','Username not recognized','Rejected');
+A(3,3,0,'system','Scheduler','Retention purge','186 expired detection records removed');
+A(4,15,22,'sys.admin01','System admin','Ran self-tests','70 of 70 passed');
+A(5,13,47,'sec.admin02','Security admin','Opened Backup and restore','Role not permitted','Rejected');
+A(6,9,30,'sec.admin01','Security admin','Exported policy','v1.3 as JSON');
+A(9,17,2,'sys.admin01','System admin','Deployed approved release','0.9.2');
+const audit=(act,target,res='Success')=>{S.audit.unshift({t:new Date(),who:S.user,role:S.role==='E2'?'Security admin':'System admin',act,target,res})};
+
+/* ---------- shell ---------- */
+const NAV={E2:[['home','Dashboard home','home'],['policies','Policies','policy'],['statistics','Statistics','chart'],['audit','Audit log','list'],['retention','Retention','clock']],
+ E3:[['home','Dashboard home','home'],['backup','Backup and restore','db'],['health','Health and diagnostics','pulse']]};
+const ROLE={E2:'Security administrator',E3:'System / support administrator'};
+const ROUTES={
+ login:{pub:1},screens:{pub:1},popup:{pub:1},checking:{pub:1},navigation:{pub:1},
+ home:{roles:['E2','E3'],t:'Dashboard home'},policies:{roles:['E2'],t:'Policies'},'policy-editor':{roles:['E2'],t:'Policies / Rule editor'},
+ statistics:{roles:['E2'],t:'Statistics'},audit:{roles:['E2'],t:'Audit log'},retention:{roles:['E2'],t:'Retention'},
+ backup:{roles:['E3'],t:'Backup and restore'},health:{roles:['E3'],t:'Health and diagnostics'}
+};
+const shell=(route,body)=>{
+ const items=NAV[S.role].map(([h,l,i])=>`<a class="nav ${route===h||(route==='policy-editor'&&h==='policies')?'on':''}" href="#${h}">${ic(i)}${l}</a>`).join('');
+ const ini=S.user.split(/[.\d]/).filter(Boolean).map(s=>s[0].toUpperCase()).join('').slice(0,2);
+ return `<div class="shell"><nav class="side" aria-label="Main">
+ <div class="brand"><span class="mk">${ic('shield')}</span><span>DLP Console<small>Prompt protection admin</small></span></div>
+ <div class="navh">${ROLE[S.role]}</div>${items}
+ <div class="foot">Menus follow your role. The server also checks your role on every request.<br><br><a href="#screens">Prototype screen index</a></div></nav>
+ <div class="main"><header class="top"><span class="crumb">DLP Console / ${esc(ROUTES[route]?.t||'Access denied')}</span><span class="sp"></span>
+ <span class="pill ok">${ic('check')}Policy v${S.live} live</span>${S.draft?`<span class="pill warn">${ic('edit')}Draft v${S.draft}</span>`:''}
+ <div class="who"><span class="av">${ini}</span><div><b>${esc(S.user)}</b><span>${ROLE[S.role]}</span></div></div>
+ <button class="btn ghost sm" id="signout">${ic('out')}Sign out</button></header>
+ <main class="content" id="main">${body}</main></div></div>`;
+};
+
+/* ---------- modal / toast ---------- */
+let lastFocus=null;
+const modal=({title,tone='neu',icon='info',body,ok='Confirm',okCls='pri',cancel='Cancel',onOk,match})=>{
+ lastFocus=document.activeElement;
+ $('#modal').innerHTML=`<div class="ov"><div class="md" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mh"><span class="pill ${tone}" style="padding:6px">${ic(icon)}</span><h2 id="mt">${title}</h2></div>
+ <div class="mb">${body}${match?`<div class="field" style="margin:16px 0 0"><label for="mtx">Type <b class="mono">${esc(match)}</b> to confirm</label><input id="mtx" autocomplete="off"></div>`:''}</div>
+ <div class="mf">${cancel?`<button class="btn ghost" id="mc">${cancel}</button>`:''}${ok?`<button class="btn ${okCls}" id="mo" ${match?'disabled':''}>${ok}</button>`:''}</div></div></div>`;
+ const close=()=>{$('#modal').innerHTML='';lastFocus?.focus?.()};
+ $('#mc')&&($('#mc').onclick=close);
+ $('#mo')&&($('#mo').onclick=()=>{const r=onOk?.();if(r!==false)close()});
+ if(match)$('#mtx').oninput=e=>{$('#mo').disabled=e.target.value.trim()!==match};
+ $('.ov').onclick=e=>{if(e.target.classList.contains('ov'))close()};
+ $('.ov').onkeydown=e=>{if(e.key==='Escape')close()};
+ ($('#mtx')||$('#mc')||$('#mo')).focus();
+};
+let tt;const toast=(msg,icon='check')=>{$('#toast').innerHTML=`<div class="toast">${ic(icon)}${esc(msg)}</div>`;clearTimeout(tt);tt=setTimeout(()=>$('#toast').innerHTML='',3800)};
+
+/* ---------- views ---------- */
+const tag=a=>a==='Block'?`<span class="pill bad">${ic('stop')}Block</span>`:a==='Warn'?`<span class="pill warn">${ic('warn')}Warn</span>`:`<span class="pill ok">${ic('check')}Allow</span>`;
+const riskTag=r=>`<span class="pill ${r==='High'?'bad':r==='Medium'?'warn':'neu'}">${r}</span>`;
+
+const vLogin=()=>`<div class="login"><section class="lart">
+ <div class="brand" style="padding:0"><span class="mk">${ic('shield')}</span><span>DLP Console<small>Prompt protection admin</small></span></div>
+ <h1>Set the rules that keep sensitive data out of AI prompts.</h1>
+ <p>The administrator dashboard for the DLP browser extension. Manage policies, review anonymized results and keep the service healthy.</p>
+ <ul><li>${ic('lock')}<span>Prompt text is never stored or shown here. Reports hold only category, risk, action and timing.</span></li>
+ <li>${ic('list')}<span>Every change you make is written to the audit log.</span></li>
+ <li>${ic('shield')}<span>You see the tools for your role. The server checks your role on every request.</span></li></ul></section>
+ <section class="lform"><form id="lf" novalidate>
+ <h1 style="font-size:32px">Administrator sign-in</h1><p class="hint" style="margin:8px 0 22px">Use the account your organization gave you.</p>
+ <div id="lerr"></div>
+ <div class="field"><label for="luser">Username</label><input id="luser" autocomplete="username" placeholder="e.g. sec.admin01"></div>
+ <div class="field"><label for="lpass">Password</label><input id="lpass" type="password" autocomplete="current-password"></div>
+ <button class="btn pri" style="width:100%">Sign in</button>
+ <div class="or">Prototype demo accounts</div>
+ <div class="grid g2"><button type="button" class="btn ghost" data-demo="E2">Security admin</button><button type="button" class="btn ghost" data-demo="E3">System admin</button></div>
+ <p class="hint" style="margin-top:18px">Demo usernames: <span class="mono">sec.admin01</span> (policies, statistics) or <span class="mono">sys.admin01</span> (backups, health), any password. <a href="#screens">Prototype screen index</a></p>
+ </form></section></div>`;
+let fails=0;
+const login=(role,user)=>{S.role=role;S.user=user;store.set('role',role);store.set('user',user);fails=0;audit('Signed in','Dashboard');location.hash='home'};
+const bindLogin=()=>{
+ $('#lf').onsubmit=e=>{e.preventDefault();const u=$('#luser').value.trim(),p=$('#lpass').value;
+  const role=/^sec\./.test(u)?'E2':/^sys\./.test(u)?'E3':null;
+  if(!u||!p||!role){fails++;S.audit.unshift({t:new Date(),who:u||'unknown',role:'—',act:'Sign-in failed',target:'Invalid credentials',res:'Rejected'});
+   $('#lerr').innerHTML=`<div class="err" role="alert">${ic('warn')}${!u||!p?'Enter your username and password.':'Username or password is incorrect.'}${fails>=3?` ${5-fails>0?5-fails+' attempts left before the account is locked for 15 minutes.':'Account locked for 15 minutes.'}`:''}</div>`;return}
+  login(role,u)};
+ document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>login(b.dataset.demo,b.dataset.demo==='E2'?'sec.admin01':'sys.admin01'));
+};
+
+const kpi=(cls,l,n,d)=>`<div class="card kpi ${cls}"><div class="l">${l}</div><div class="n">${n}</div><div class="d">${d}</div></div>`;
+const vHome=()=>{
+ const warns=EVENTS.filter(e=>e.action==='Warn').length,blocks=EVENTS.filter(e=>e.action==='Block').length;
+ const avg=Math.round(EVENTS.reduce((s,e)=>s+e.ms,0)/EVENTS.length);
+ const svc=SERVICES.map(s=>`<div class="svc"><span class="dot" style="background:var(--${s.st==='ok'?'green':s.st==='warn'?'amber':'red'})"></span><div class="t"><b>${s.n}</b><span>${s.d}</span></div><span class="pill ${s.st==='ok'?'ok':'warn'}">${s.st==='ok'?'Healthy':'Degraded'}</span></div>`).join('');
+ const recent=EVENTS.slice(0,7).map(e=>`<tr><td>${dt(e.t)}</td><td>${catName(e.cat)}</td><td>${riskTag(e.risk)}</td><td>${tag(e.action)}${e.over?' <span class="hint">overridden</span>':''}</td><td class="num">${e.ms} ms</td></tr>`).join('');
+ const mods=NAV[S.role].slice(1).map(([h,l,i])=>`<a class="btn ghost" href="#${h}">${ic(i)}${l}</a>`).join('');
+ if(S.role==='E3'){
+  const b=S.backups[0];
+  return `<div class="head"><div><h1>Dashboard home</h1><p>System view for ${esc(S.user)}. Backups, service health and releases.</p></div><span class="sp"></span><div class="row">${mods}</div></div>
+  <div class="grid g4">${kpi('k-ok','Services healthy',`${SERVICES.filter(s=>s.st==='ok').length} of ${SERVICES.length}`,'Last check 2 min ago')}${kpi('k-neu','Last backup',short(b.t),`${b.id.slice(-4,-2)}:${b.id.slice(-2)} · ${b.ver}`)}${kpi('k-neu','Installed release',S.releases.find(r=>r.state==='Current').v,'Extension, dashboard and API')}${kpi('k-warn','Inspection unavailable',svcIssues,'Held submissions, last 30 days')}</div>
+  <div class="grid g21" style="margin-top:18px"><div class="card"><div class="row"><h2>Service status</h2><span class="sp"></span><a class="btn ghost sm" href="#health">Open diagnostics</a></div>${svc}</div>
+  <div class="card"><h2>Scheduled jobs</h2><div class="svc"><div class="t"><b>Database backup</b><span>Daily at 02:00, encrypted, 14 kept</span></div></div><div class="svc"><div class="t"><b>Retention purge</b><span>Daily at ${S.retention.time}, events kept ${S.retention.events} days</span></div></div><div class="svc"><div class="t"><b>Self-tests</b><span>Weekly, Monday 04:00</span></div></div></div></div>`;
+ }
+ return `<div class="head"><div><h1>Dashboard home</h1><p>Detection summary for the last 30 days. Counts only: prompt text is never stored.</p></div><span class="sp"></span><div class="row">${mods}</div></div>
+ <div class="grid g4">${kpi('k-neu','Prompts inspected',fmt(totalInspected),'Last 30 days')}${kpi('k-warn','Warnings shown',fmt(warns),`${EVENTS.filter(e=>e.over).length} sent anyway (override)`)}${kpi('k-bad','Submissions blocked',fmt(blocks),'Mandatory rules, no override')}${kpi('k-ok','Average check time',avg+' ms','Rules ~100 ms, local LLM ~1 s')}</div>
+ <div class="grid g21" style="margin-top:18px"><div class="card"><div class="row"><h2>Recent detections</h2><span class="sp"></span><a class="btn ghost sm" href="#statistics">View statistics</a></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Category</th><th>Risk</th><th>Action</th><th class="num">Check time</th></tr></thead><tbody>${recent}</tbody></table></div>
+ <div class="privacy" style="margin-top:14px">${ic('lock')}<span>Events carry no user name and no prompt text (F-SEC-11, F-ORA-01).</span></div></div>
+ <div class="grid"><div class="card"><h2>Policy</h2><div class="svc"><div class="t"><b>v${S.live} live</b><span>Published ${short(dAgo(1))} by sec.admin01</span></div><span class="pill ok">Live</span></div>
+ <div class="svc"><div class="t"><b>Extensions synced</b><span>212 of 218 · 6 offline will sync on reconnect</span></div></div>
+ <a class="btn pri" href="#policies" style="margin-top:10px;width:100%">${ic('policy')}Manage policies</a></div>
+ <div class="card"><h2>Service status</h2>${svc}</div></div></div>`;
+};
+
+/* policies */
+const vPolicies=()=>{
+ const rows=S.rules.map(r=>`<tr><td><b>${r.name}</b>${r.mandatory?'<br><span class="hint">Mandatory rule</span>':''}</td><td>${r.method}${r.threshold?`<br><span class="hint">Confidence ≥ ${r.threshold}%</span>`:''}</td><td>${riskTag(r.risk)}</td><td>${tag(r.action)}</td><td>${r.action==='Warn'?(r.override?'Allowed':'Not allowed'):'—'}</td><td><a class="btn ghost sm" href="#policy-editor" data-edit="${r.id}">${ic('edit')}Edit</a></td></tr>`).join('');
+ const sites=S.sites.map((s,i)=>`<tr><td class="mono">${esc(s.host)}</td><td><span class="pill ${s.status==='Monitored'?'ok':'warn'}">${esc(s.status)}</span></td><td>${esc(s.added)}</td><td>${s.status!=='Monitored'?`<button class="btn ghost sm" data-rmsite="${i}">${ic('x')}Remove</button>`:''}</td></tr>`).join('');
+ return `<div class="head"><div><h1>Policies</h1><p>Choose what the extension looks for, how risky it is and what happens next. Changes go into a draft and reach browsers only when you publish.</p></div><span class="sp"></span>
+ <div class="row"><button class="btn ghost" id="imp">${ic('up')}Import</button><button class="btn ghost" id="exp">${ic('down')}Export</button><button class="btn pri" id="pub" ${S.draft?'':'disabled'}>Publish ${S.draft?'v'+S.draft:'draft'}</button></div></div>
+ ${S.draft?`<div class="privacy" style="margin-bottom:18px;background:var(--amberbg);color:var(--amber)">${ic('edit')}<span>Draft v${S.draft} has unpublished changes. Browsers still enforce v${S.live}.</span></div>`:''}
+ <div class="card"><div class="row"><h2>Sensitive data categories and actions</h2><span class="sp"></span><span class="hint">${S.rules.length} rules</span></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Category</th><th>Detection</th><th>Risk</th><th>Action</th><th>User override</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
+ <div class="grid g2" style="margin-top:18px"><div class="card"><h2>Monitored websites</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Site</th><th>Status</th><th>Added in</th><th></th></tr></thead><tbody>${sites}</tbody></table></div>
+ <form id="sitef" class="row" style="margin-top:14px;align-items:flex-end" novalidate><div style="flex:1"><label for="newsite">Add a site</label><input id="newsite" placeholder="e.g. chat.example.com"></div><button class="btn ghost">${ic('plus')}Add</button></form><div id="siteerr" class="hint" style="margin-top:6px"></div></div>
+ <div class="card"><h2>When local analysis is unavailable</h2><p class="hint" style="margin-bottom:12px">Applies when Ollama is stopped, slow or returns an invalid answer. Mandatory rules always run.</p>
+ <label class="radio"><input type="radio" name="fail" value="closed" ${S.failure==='closed'?'checked':''}><span><b>Hold the submission (fail closed)</b><span class="hint">The user sees "Inspection unavailable" and the prompt is not sent. Recommended.</span></span></label>
+ <label class="radio"><input type="radio" name="fail" value="rules" ${S.failure==='rules'?'checked':''}><span><b>Allow after rule-based checks only</b><span class="hint">Rule matches still warn or block. Contextual checks are skipped.</span></span></label></div></div>
+ <div class="card" style="margin-top:18px"><h2>Version history</h2><div class="scroll"><table class="stack"><thead><tr><th>Version</th><th>Published</th><th>By</th><th>Change</th><th>Status</th></tr></thead><tbody>
+ ${S.draft?`<tr><td><b>v${S.draft}</b></td><td>—</td><td>${esc(S.user)}</td><td>Unpublished edits</td><td><span class="pill warn">Draft</span></td></tr>`:''}
+ <tr><td><b>v${S.live}</b></td><td>${S.live==='1.4'?short(dAgo(1)):'Today'}</td><td>sec.admin01</td><td>${S.live==='1.4'?'Override disabled for API key or access token':'Published from draft'}</td><td><span class="pill ok">Live</span></td></tr>
+ <tr><td>v1.3</td><td>${short(dAgo(2))}</td><td>sec.admin01</td><td>Payment card number changed from Block to Warn</td><td><span class="pill neu">Superseded</span></td></tr>
+ <tr><td>v1.2</td><td>${short(dAgo(16))}</td><td>sec.admin02</td><td>Added confidential information (local LLM)</td><td><span class="pill neu">Superseded</span></td></tr></tbody></table></div></div>`;
+};
+const touchDraft=()=>{if(!S.draft)S.draft=(Math.round(parseFloat(S.live)*10+1)/10).toFixed(1)};
+const policyJSON=()=>JSON.stringify({policy_version:S.draft||S.live,failure_behavior:S.failure==='closed'?'hold':'rules_only',monitored_sites:S.sites.map(s=>s.host),rules:S.rules.map(r=>({category:r.name,detection:r.method,risk:r.risk,action:r.action,override_allowed:r.action==='Warn'&&r.override,...(r.threshold?{llm_confidence:r.threshold/100}:{})}))},null,2);
+const publish=()=>modal({title:`Publish policy v${S.draft}?`,tone:'warn',icon:'up',ok:'Publish',
+ body:`<p>Extensions download the new policy within 5 minutes. Offline browsers keep enforcing v${S.live} until they reconnect.</p><ul class="steps"><li>${ic('check')}Policy file validated</li><li>${ic('check')}Mandatory block rules present (3)</li><li>${ic('check')}Change will be written to the audit log</li></ul>`,
+ onOk:()=>{const v=S.draft;S.live=v;S.draft=null;audit('Published policy','v'+v);toast(`Policy v${v} published`);render()}});
+const bindPolicies=()=>{
+ document.querySelectorAll('[data-edit]').forEach(a=>a.onclick=()=>{S.editId=a.dataset.edit});
+ $('#pub').onclick=publish;
+ $('#exp').onclick=()=>modal({title:'Export policy',icon:'down',ok:'Copy JSON',cancel:'Close',body:`<p class="hint" style="margin-bottom:10px">Structured copy of v${S.draft||S.live} for backup or another environment. Contains rules only, no detection records.</p><pre id="pj">${esc(policyJSON())}</pre>`,
+  onOk:()=>{navigator.clipboard?.writeText(policyJSON()).then(()=>toast('Policy JSON copied'),()=>toast('Copy was blocked by the browser','warn'));audit('Exported policy','v'+(S.draft||S.live)+' as JSON')}});
+ $('#imp').onclick=()=>{modal({title:'Import policy',icon:'up',ok:'Import to draft',body:`<p class="hint" style="margin-bottom:12px">Choose a policy JSON file. It is checked before anything changes, and lands in a draft you can review.</p><input type="file" id="pf" accept=".json,application/json"><div id="pv" style="margin-top:12px"></div>`,
+  onOk:()=>{if(!window._imp){$('#pv').innerHTML=`<div class="err">${ic('warn')}Choose a valid policy file first.</div>`;return false}touchDraft();audit('Imported policy','into draft v'+S.draft);window._imp=null;toast('Policy imported into draft');render()}});
+  window._imp=null;$('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;let ok=false,msg='';
+   try{const j=JSON.parse(await f.text());ok=Array.isArray(j.rules)&&j.rules.every(r=>r.category&&['Allow','Warn','Block'].includes(r.action));msg=ok?`${j.rules.length} rules found. Valid.`:'Each rule needs a category and an action of Allow, Warn or Block.'}catch{msg='This file is not valid JSON.'}
+   window._imp=ok;$('#pv').innerHTML=ok?`<div class="privacy" style="background:var(--greenbg);color:var(--green)">${ic('check')}${esc(msg)}</div>`:`<div class="err">${ic('warn')}${esc(msg)}</div>`}};
+ document.querySelectorAll('[name=fail]').forEach(r=>r.onchange=()=>{S.failure=r.value;touchDraft();audit('Changed failure behavior',r.value==='closed'?'Hold submission':'Rules only');toast('Saved to draft');render()});
+ $('#sitef').onsubmit=e=>{e.preventDefault();const h=$('#newsite').value.trim().toLowerCase();
+  if(!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(h)){$('#siteerr').innerHTML=`<span style="color:var(--red)">Enter a host name such as chat.example.com, without https:// or a path.</span>`;return}
+  if(S.sites.some(s=>s.host===h)){$('#siteerr').textContent='That site is already in the list.';return}
+  touchDraft();S.sites.push({host:h,status:'Draft – needs site adapter',added:'v'+S.draft});audit('Added monitored site',h);toast('Site added to draft');render()};
+ document.querySelectorAll('[data-rmsite]').forEach(b=>b.onclick=()=>{S.sites.splice(+b.dataset.rmsite,1);render()});
+};
+
+/* editor */
+const preview=r=>{
+ const steps=r.steps.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('');
+ if(r.action==='Allow')return `<div class="xp s-ok"><div class="tb">${ic('check')}Allowed</div><div class="bd">No sensitive data found. Click Send again or press Enter within 15 seconds.</div><div class="ac"><button class="btn ghost sm" tabindex="-1">Dismiss</button></div></div>`;
+ if(r.action==='Block')return `<div class="xp s-bad"><div class="tb">${ic('stop')}Blocked</div><div class="bd"><b>Submission blocked: ${esc(r.name)}</b><ol>${steps}</ol></div><div class="ac"><button class="btn pri sm" tabindex="-1">Revise</button></div></div>`;
+ return `<div class="xp s-warn"><div class="tb">${ic('warn')}Warning</div><div class="bd"><b>Sensitive category: ${esc(r.name)}</b><ol>${steps}</ol></div><div class="ac">${r.override?'<button class="btn ghost sm" tabindex="-1">Send anyway</button>':''}<button class="btn pri sm" tabindex="-1">Revise</button></div></div>`;
+};
+let edit=null;
+const vEditor=()=>{
+ const src=S.rules.find(r=>r.id===S.editId)||S.rules[0];if(!edit||edit.id!==src.id)edit={...src};const r=edit;
+ const opts=S.rules.map(x=>`<option value="${x.id}" ${x.id===r.id?'selected':''}>${x.name}</option>`).join('');
+ const seg=(name,vals,cur,dis=[])=>`<div class="seg" role="radiogroup">${vals.map(v=>`<label><input type="radio" name="${name}" value="${v}" ${v===cur?'checked':''} ${dis.includes(v)?'disabled':''}><span>${v}</span></label>`).join('')}</div>`;
+ return `<div class="head"><div><a href="#policies" class="hint">← Back to policies</a><h1 style="margin-top:8px">Edit rule</h1><p>Changes are saved to a draft. The preview shows exactly what users will see in the browser.</p></div></div>
+ <div class="grid g21"><form class="card" id="ef" novalidate>
+ <div class="field"><label for="ecat">Category</label><select id="ecat">${opts}</select></div>
+ <div class="field"><label>Detection method</label><p>${r.method}</p><p class="hint">${r.threshold?'Runs on this device through Ollama. Prompt text never leaves the computer.':'Built-in pattern. Patterns are maintained by the development team.'}</p></div>
+ ${r.threshold?`<div class="field"><label for="ethr">Minimum model confidence: <span id="thrv">${r.threshold}%</span></label><input id="ethr" type="range" min="50" max="95" step="5" value="${r.threshold}" style="padding:0"><p class="hint">Lower values catch more but cause more false warnings.</p></div>`:''}
+ <div class="field"><label>Risk level</label>${seg('erisk',['Low','Medium','High'],r.risk)}</div>
+ <div class="field"><label>Action</label>${seg('eact',['Allow','Warn','Block'],r.action,r.mandatory?['Allow','Warn']:[])}
+ ${r.mandatory?`<p class="hint" style="margin-top:6px">${ic('lock')} Mandatory rule: always blocks and cannot be overridden (F-SEC-05).</p>`:''}</div>
+ <div class="field"><label class="check"><input type="checkbox" id="eover" ${r.override&&r.action==='Warn'?'checked':''} ${r.action!=='Warn'?'disabled':''}><span>Let users send anyway after a warning<br><span class="hint">Only available for Warn. Each override is counted in statistics.</span></span></label></div>
+ <div class="field"><label for="esteps">Steps shown to the user (one per line)</label><textarea id="esteps">${esc(r.steps)}</textarea><p class="hint">Plain language. Never repeat the detected text.</p></div>
+ <div id="eerr"></div>
+ <div class="row"><a class="btn ghost" href="#policies">Cancel</a><span class="sp"></span><button class="btn ghost" type="submit">Save to draft</button><button class="btn pri" type="button" id="esp">Save and publish</button></div></form>
+ <div><div class="card" style="position:sticky;top:86px"><h2>User preview</h2><p class="hint" style="margin-bottom:14px">Panel on the AI chat page, lower right.</p><div id="pvw">${preview(r)}</div>
+ <div class="privacy" style="margin-top:16px">${ic('info')}<span>Revise is always the highlighted, safe choice. A changed prompt is checked again before it can be sent.</span></div></div></div></div>`;
+};
+const bindEditor=()=>{
+ const upd=()=>{$('#pvw').innerHTML=preview(edit)};
+ $('#ecat').onchange=e=>{S.editId=e.target.value;edit=null;render()};
+ document.querySelectorAll('[name=erisk]').forEach(i=>i.onchange=()=>{edit.risk=i.value});
+ document.querySelectorAll('[name=eact]').forEach(i=>i.onchange=()=>{edit.action=i.value;const o=$('#eover');o.disabled=i.value!=='Warn';if(i.value!=='Warn')o.checked=false;edit.override=o.checked;upd()});
+ $('#eover').onchange=e=>{edit.override=e.target.checked;upd()};
+ $('#esteps').oninput=e=>{edit.steps=e.target.value;upd()};
+ $('#ethr')&&($('#ethr').oninput=e=>{edit.threshold=+e.target.value;$('#thrv').textContent=e.target.value+'%'});
+ const save=()=>{if(!edit.steps.trim()){$('#eerr').innerHTML=`<div class="err">${ic('warn')}Add at least one step so users know how to fix their prompt.</div>`;return false}
+  const i=S.rules.findIndex(r=>r.id===edit.id);const before=S.rules[i];S.rules[i]={...edit};touchDraft();
+  audit('Edited rule',`${edit.name}: ${before.action}→${edit.action}${edit.action==='Warn'?(edit.override?', override allowed':', no override'):''}`);return true};
+ $('#ef').onsubmit=e=>{e.preventDefault();if(save()){toast(`Saved to draft v${S.draft}`);edit=null;location.hash='policies'}};
+ $('#esp').onclick=()=>{if(save()){edit=null;location.hash='policies';setTimeout(publish,50)}};
+};
+
+/* statistics */
+const filtered=()=>{const f=S.filt;const a=new Date(f.from+'T00:00'),b=new Date(f.to+'T23:59');return EVENTS.filter(e=>(f.cat==='all'||e.cat===f.cat)&&(f.risk==='all'||e.risk===f.risk)&&(f.action==='all'||e.action===f.action)&&e.t>=a&&e.t<=b)};
+const vStats=()=>{
+ const f=S.filt,ev=filtered();
+ const sel=(id,l,opts,cur)=>`<div><label for="${id}">${l}</label><select id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`).join('')}</select></div>`;
+ const w=ev.filter(e=>e.action==='Warn').length,b=ev.filter(e=>e.action==='Block').length,o=ev.filter(e=>e.over).length;
+ const avg=ev.length?Math.round(ev.reduce((s,e)=>s+e.ms,0)/ev.length):0;
+ const days=[];for(let d=new Date(f.from+'T00:00');d<=new Date(f.to+'T00:00');d.setDate(d.getDate()+1))days.push(new Date(d));
+ const per=days.map(d=>{const x=ev.filter(e=>ymd(e.t)===ymd(d));return{d,w:x.filter(e=>e.action==='Warn').length,b:x.filter(e=>e.action==='Block').length}});
+ const mx=Math.max(1,...per.map(p=>p.w+p.b));
+ const step=Math.ceil(per.length/8);
+ const byCat=S.rules.map(r=>({n:r.name,c:ev.filter(e=>e.cat===r.id).length,a:r.action})).sort((x,y)=>y.c-x.c);const cm=Math.max(1,...byCat.map(c=>c.c));
+ const byRisk=['High','Medium','Low'].map(r=>({n:r,c:ev.filter(e=>e.risk===r).length}));const rm=Math.max(1,...byRisk.map(c=>c.c));
+ const rule=ev.filter(e=>e.method==='Rule'),llm=ev.filter(e=>e.method==='LLM');const am=x=>x.length?Math.round(x.reduce((s,e)=>s+e.ms,0)/x.length):0;
+ return `<div class="head"><div><h1>Statistics</h1><p>Anonymized detection counts. No user names and no prompt text are recorded.</p></div></div>
+ <form class="card filters" id="sf" novalidate>
+ ${sel('fcat','Category',[['all','All categories'],...S.rules.map(r=>[r.id,r.name])],f.cat)}
+ ${sel('frisk','Risk level',[['all','All'],['High','High'],['Medium','Medium'],['Low','Low']],f.risk)}
+ ${sel('fact','Action',[['all','All'],['Warn','Warn'],['Block','Block']],f.action)}
+ <div><label for="ffrom">From</label><input type="date" id="ffrom" value="${f.from}" min="${ymd(dAgo(29))}" max="${ymd(TODAY)}"></div>
+ <div><label for="fto">To</label><input type="date" id="fto" value="${f.to}" min="${ymd(dAgo(29))}" max="${ymd(TODAY)}"></div>
+ <div class="row"><button class="btn pri">Apply</button><button type="button" class="btn ghost" id="freset">Reset</button></div></form>
+ <div class="grid g4" style="margin-top:18px">${kpi('k-neu','Detections',fmt(ev.length),`${days.length} days selected`)}${kpi('k-warn','Warnings',fmt(w),`${o} sent anyway (${w?Math.round(o/w*100):0}%)`)}${kpi('k-bad','Blocks',fmt(b),'Not overridable')}${kpi('k-ok','Average check time',avg+' ms',`Rules ${am(rule)} ms · LLM ${am(llm)} ms`)}</div>
+ <div class="grid g21" style="margin-top:18px"><div class="card"><h2>Detections per day</h2>
+ ${ev.length?`<div class="cols" role="img" aria-label="Warnings and blocks per day">${per.map(p=>`<div class="c" title="${short(p.d)}: ${p.w} warnings, ${p.b} blocks"><i style="height:${p.b/mx*100}%;background:var(--red)"></i><i style="height:${p.w/mx*100}%;background:var(--amber)"></i></div>`).join('')}</div>
+ <div class="xax">${per.map((p,i)=>`<span>${i%step===0?short(p.d):''}</span>`).join('')}</div><div class="leg"><span><i class="dot" style="background:var(--amber)"></i>Warn</span><span><i class="dot" style="background:var(--red)"></i>Block</span><span>Peak ${mx} per day</span></div>`:'<div class="empty">No detections match these filters.</div>'}</div>
+ <div class="card"><h2>By risk level</h2><div class="bars">${byRisk.map(c=>`<div class="bar"><span>${c.n}</span><span class="tr"><i style="width:${c.c/rm*100}%;background:var(--${c.n==='High'?'red':c.n==='Medium'?'amber':'mute'})"></i></span><b class="num">${c.c}</b></div>`).join('')}</div>
+ <h2 style="margin:22px 0 12px">Service</h2><div class="svc"><div class="t"><b>Inspection unavailable</b><span>Submissions held, last 30 days</span></div><b>${svcIssues}</b></div><div class="svc"><div class="t"><b>Prompts inspected</b><span>Last 30 days, all results</span></div><b>${fmt(totalInspected)}</b></div></div></div>
+ <div class="card" style="margin-top:18px"><h2>By category</h2><div class="bars">${byCat.map(c=>`<div class="bar"><span>${c.n}</span><span class="tr"><i style="width:${c.c/cm*100}%;background:var(--${c.a==='Block'?'red':'amber'})"></i></span><b class="num">${c.c}</b></div>`).join('')}</div></div>`;
+};
+const bindStats=()=>{
+ $('#sf').onsubmit=e=>{e.preventDefault();let from=$('#ffrom').value,to=$('#fto').value;if(from>to)[from,to]=[to,from];S.filt={cat:$('#fcat').value,risk:$('#frisk').value,action:$('#fact').value,from,to};render()};
+ $('#freset').onclick=()=>{S.filt={cat:'all',risk:'all',action:'all',from:ymd(dAgo(29)),to:ymd(TODAY)};render()};
+};
+
+/* audit */
+let aq='';
+const vAudit=()=>{
+ const rows=S.audit.filter(a=>!aq||(a.who+a.act+a.target+a.role).toLowerCase().includes(aq.toLowerCase()));
+ return `<div class="head"><div><h1>Audit log</h1><p>Every administrator action and sign-in, newest first. Entries cannot be edited or deleted from the dashboard.</p></div><span class="sp"></span></div>
+ <div class="card"><div class="row" style="margin-bottom:12px"><div style="flex:1;max-width:420px"><label for="aq" class="hint">Search</label><input id="aq" value="${esc(aq)}" placeholder="Administrator, action or target"></div><span class="sp"></span><span class="hint" id="acount">${rows.length} entries</span></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Administrator</th><th>Role</th><th>Action</th><th>Target</th><th>Result</th></tr></thead><tbody id="atb">${rows.map(a=>`<tr><td>${dt(a.t)}</td><td class="mono">${esc(a.who)}</td><td>${esc(a.role)}</td><td><b>${esc(a.act)}</b></td><td>${esc(a.target)}</td><td><span class="pill ${a.res==='Success'?'ok':'bad'}">${a.res}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No entries match.</td></tr>'}</tbody></table></div></div>`;
+};
+const bindAudit=()=>{$('#aq').oninput=e=>{aq=e.target.value;const pos=e.target.selectionStart;render();const i=$('#aq');i.focus();i.setSelectionRange(pos,pos)}};
+
+/* retention */
+const vRetention=()=>{
+ const r=S.retention,per=14,stored=S.hist*per,elig=Math.max(0,S.hist-r.events)*per;
+ return `<div class="head"><div><h1>Retention</h1><p>How long anonymized detection records and audit entries are kept before automatic removal.</p></div></div>
+ <div class="grid g12"><div class="grid"><div class="card kpi k-neu"><div class="l">Detection records stored</div><div class="n">${fmt(stored)}</div><div class="d">Oldest from ${short(dAgo(S.hist))}</div></div>
+ <div class="card kpi ${elig?'k-warn':'k-ok'}"><div class="l">Past the retention period</div><div class="n">${fmt(elig)}</div><div class="d">${elig?'Removed at the next purge':'Nothing to remove'}</div></div></div>
+ <form class="card" id="rf" novalidate><h2>Retention rules</h2>
+ <div class="field"><label for="rev">Keep detection records for</label><select id="rev">${[30,60,90,180,365].map(d=>`<option value="${d}" ${d===r.events?'selected':''}>${d} days</option>`).join('')}</select><p class="hint">Records hold category, risk, action and check time only.</p></div>
+ <div class="field"><label for="rau">Keep audit log entries for</label><select id="rau">${[365,730,1095].map(d=>`<option value="${d}" ${d===r.audit?'selected':''}>${d/365} year${d>365?'s':''}</option>`).join('')}</select></div>
+ <div class="field"><label for="rtm">Run automatic purge daily at</label><input type="time" id="rtm" value="${r.time}" style="max-width:200px"></div>
+ <div class="row"><button class="btn pri">Save rules</button><span class="sp"></span><button type="button" class="btn danger" id="purge" ${elig?'':'disabled'}>${ic('x')}Purge expired now</button></div></form></div>`;
+};
+const bindRetention=()=>{
+ $('#rf').onsubmit=e=>{e.preventDefault();S.retention={events:+$('#rev').value,audit:+$('#rau').value,time:$('#rtm').value||'03:00'};audit('Updated retention',`Events ${S.retention.events} days, audit ${S.retention.audit} days`);toast('Retention rules saved');render()};
+ $('#purge').onclick=()=>{const n=Math.max(0,S.hist-S.retention.events)*14;modal({title:'Purge expired records?',tone:'bad',icon:'warn',ok:'Purge records',okCls:'danger',match:'PURGE',
+  body:`<p><b>${fmt(n)}</b> detection records older than ${S.retention.events} days will be permanently removed. This cannot be undone. Policies and the audit log are not affected.</p>`,
+  onOk:()=>{S.hist=S.retention.events;audit('Retention purge',fmt(n)+' expired detection records removed');toast(fmt(n)+' records removed');render()}})};
+};
+
+/* backup */
+const vBackup=()=>{
+ const rows=S.backups.map((b,i)=>`<tr><td class="mono">${b.id}</td><td>${dt(b.t)}</td><td>${b.type}</td><td>${b.size}</td><td class="mono" title="${b.sum}">${b.sum.slice(0,12)}…</td><td><span class="pill ${b.ver==='Verified'?'ok':'info'}">${b.ver==='Verified'?ic('check'):''}${b.ver}</span></td>
+ <td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost sm" data-ver="${i}">Verify</button><button class="btn ghost sm" data-res="${i}">${ic('undo')}Restore</button></div></td></tr>`).join('');
+ return `<div class="head"><div><h1>Backup and restore</h1><p>Encrypted copies of the administrative database: policies, accounts, audit log and detection metadata.</p></div><span class="sp"></span><button class="btn pri" id="bnow">${ic('plus')}Create backup now</button></div>
+ <div class="grid g3">${kpi('k-ok','Last backup',short(S.backups[0].t),S.backups[0].ver+' · '+S.backups[0].size)}${kpi('k-neu','Schedule','Daily','02:00 · 14 copies kept')}${kpi('k-neu','Encryption','AES-256','SHA-256 checksum on every file')}</div>
+ <div class="card" style="margin-top:18px"><h2>Backups</h2><div class="scroll"><table class="stack"><thead><tr><th>Backup</th><th>Created</th><th>Type</th><th>Size</th><th>SHA-256</th><th>Integrity</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
+ <div class="privacy" style="margin-top:18px">${ic('info')}<span>A restore first checks the checksum, then saves a safety copy of the current database, so a restore can itself be undone.</span></div>`;
+};
+const bindBackup=()=>{
+ $('#bnow').onclick=()=>{const b=$('#bnow');b.disabled=true;b.innerHTML='<span class="spin" style="border-color:rgba(127,127,127,.4);border-top-color:currentColor"></span>Creating backup…';
+  setTimeout(()=>{const n=new Date();S.backups.unshift({id:`BK-${ymd(n).replace(/-/g,'')}-${pad(n.getHours())}${pad(n.getMinutes())}`,t:n,type:'Manual',size:'18.3 MB',sum:hex(64),ver:'Verified'});audit('Manual backup created',S.backups[0].id);toast('Backup created and verified');render()},1400)};
+ document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const k=S.backups[+b.dataset.ver];b.textContent='Checking…';setTimeout(()=>{k.ver='Verified';audit('Verified backup',k.id);toast('Checksum matches: '+k.id);render()},800)});
+ document.querySelectorAll('[data-res]').forEach(b=>b.onclick=()=>{const k=S.backups[+b.dataset.res];
+  modal({title:'Restore this backup?',tone:'bad',icon:'undo',ok:'Restore',okCls:'danger',match:k.id,
+   body:`<p>The database returns to its state on <b>${dt(k.t)}</b>. Changes made after that time are replaced.</p><ul class="steps"><li>${ic('check')}Checksum verified (${k.sum.slice(0,12)}…)</li><li>${ic('db')}A safety copy of the current database is saved first</li><li>${ic('list')}The restore is written to the audit log</li></ul>`,
+   onOk:()=>{audit('Restored database',k.id);toast('Restore complete from '+k.id);render()}})});
+};
+
+/* health */
+const SERVICES=[
+ {n:'Dashboard REST API',d:'Responding in 38 ms',st:'ok'},
+ {n:'Administrative database',d:'Connected · 23% storage used',st:'ok'},
+ {n:'Policy synchronization',d:'212 of 218 extensions on current policy',st:'ok'},
+ {n:'Event ingestion queue',d:'0 events waiting',st:'ok'},
+ {n:'Local analysis (Ollama) on clients',d:'3 clients reported timeouts today; failure policy applied',st:'warn'}
+];
+const TESTS=[['Credential rules',12],['API key and token rules',8],['Personal information rules',10],['Payment card rules with checksum',6],['Government ID rules',4],['LLM response validation',8],['Allow, warn, block and override workflow',12],['Failure policy when Ollama is unavailable',4],['Policy sync and local cache',6]];
+const vHealth=()=>{
+ const cur=S.releases.find(r=>r.state==='Current');
+ const t=S.tests;const done=t?t.done:TESTS.length;
+ const trows=TESTS.map(([n,c],i)=>`<div class="svc"><div class="t"><b>${n}</b><span>${c} tests</span></div>${!t||i<done?`<span class="pill ok">${ic('check')}${c} passed</span>`:i===done?'<span class="pill info">Running…</span>':'<span class="pill neu">Waiting</span>'}</div>`).join('');
+ return `<div class="head"><div><h1>Health and diagnostics</h1><p>Component status, automated tests, logs and approved releases. Logs never contain prompt text.</p></div><span class="sp"></span><button class="btn ghost" id="hc">${ic('refresh')}Run health check</button></div>
+ <div class="grid g21"><div class="card"><h2>Components</h2>${SERVICES.map(s=>`<div class="svc"><span class="dot" style="background:var(--${s.st==='ok'?'green':'amber'})"></span><div class="t"><b>${s.n}</b><span>${s.d}</span></div><span class="pill ${s.st==='ok'?'ok':'warn'}">${s.st==='ok'?'Healthy':'Degraded'}</span></div>`).join('')}</div>
+ <div class="card"><h2>Installed versions</h2><table><tbody><tr><td>Browser extension (Manifest V3)</td><td class="num mono">${cur.v}</td></tr><tr><td>Dashboard</td><td class="num mono">${cur.v}</td></tr><tr><td>REST API</td><td class="num mono">${cur.v}</td></tr><tr><td>Database schema</td><td class="num mono">7</td></tr><tr><td>Approved local model</td><td class="num mono">llama3.2:3b</td></tr></tbody></table></div></div>
+ <div class="grid g2" style="margin-top:18px"><div class="card"><div class="row"><h2>Automated self-tests</h2><span class="sp"></span><button class="btn pri sm" id="rt" ${t&&t.done<TESTS.length?'disabled':''}>${ic('play')}Run all tests</button></div>
+ <p class="hint" style="margin-bottom:6px">${t&&t.done<TESTS.length?'Running with synthetic test data…':`Last run ${t?'just now':short(dAgo(4))}: 70 of 70 passed`}</p>${trows}</div>
+ <div class="grid"><div class="card"><h2>Recent log entries</h2><div class="scroll"><table class="mono" style="font-size:12px"><tbody>
+ <tr><td>${pad(9)}:41</td><td><span class="pill warn">WARN</span></td><td>local-analysis: client timeout after 5 s, policy "hold" applied</td></tr>
+ <tr><td>09:30</td><td><span class="pill info">INFO</span></td><td>policy-sync: 4 clients updated to v${S.live}</td></tr>
+ <tr><td>08:02</td><td><span class="pill info">INFO</span></td><td>ingest: 37 queued events received after reconnect</td></tr>
+ <tr><td>02:00</td><td><span class="pill info">INFO</span></td><td>backup: ${S.backups.find(b=>b.type==='Scheduled').id} verified</td></tr></tbody></table></div></div>
+ <div class="card"><h2>Approved releases</h2>${S.releases.map(r=>`<div class="svc"><div class="t"><b class="mono">${r.v}</b><span>Approved ${short(r.date)}</span></div>${r.state==='Current'?'<span class="pill ok">Current</span>':`<button class="btn ghost sm" data-rb="${r.v}">${ic('undo')}Roll back</button>`}</div>`).join('')}</div></div></div>`;
+};
+const bindHealth=()=>{
+ $('#hc').onclick=()=>{audit('Ran health check','All components');toast('Health check complete: 4 healthy, 1 degraded','info')};
+ $('#rt').onclick=()=>{S.tests={done:0};render();const tick=()=>{if(location.hash!=='#health'){S.tests=null;return}S.tests.done++;render();if(S.tests.done<TESTS.length)setTimeout(tick,450);else{audit('Ran self-tests','70 of 70 passed');toast('All 70 tests passed')}};setTimeout(tick,450)};
+ document.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{const v=b.dataset.rb,cur=S.releases.find(r=>r.state==='Current');
+  modal({title:`Roll back to ${v}?`,tone:'bad',icon:'undo',ok:'Roll back',okCls:'danger',match:v,body:`<p>The extension, dashboard and API return from <b>${cur.v}</b> to the approved release <b>${v}</b>. Policies and data stay as they are.</p><ul class="steps"><li>${ic('check')}${v} passed approval tests</li><li>${ic('db')}A backup is taken before the rollback</li></ul>`,
+   onOk:()=>{cur.state='Approved';S.releases.find(r=>r.v===v).state='Current';audit('Rolled back release',`${cur.v} → ${v}`);toast('Now running '+v);render()}})});
+};
+
+const vDenied=route=>`<div class="denied"><div class="big bad">${ic('lock')}</div><h1>You don't have access to this page</h1>
+ <p class="hint" style="margin:12px 0 22px">${esc(ROUTES[route].t)} is for ${ROUTES[route].roles.map(r=>ROLE[r].toLowerCase()).join(' or ')}s. You are signed in as a ${ROLE[S.role].toLowerCase()}. The attempt has been recorded in the audit log.</p>
+ <a class="btn pri" href="#home">${ic('home')}Back to dashboard home</a></div>`;
+
+/* end-user screens */
+const browser=(inner,popOpen=false)=>`<div class="bw"><div class="bbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">${ic('lock')}chatgpt.com</span><button class="xbtn ${popOpen?'on':''}" aria-label="DLP extension" onclick="location.hash='${popOpen?'checking':'popup'}'">${ic('shield')}</button></div>${inner}</div>`;
+const chat=(prompt,dock='')=>`<div class="chat"><div class="msgs"><div class="bub">Can you explain photosynthesis in two sentences?</div><div class="ans"><div class="ln" style="width:92%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div></div></div>
+ <div class="cbox"><span class="tx">${esc(prompt)}</span><span class="send">${ic('send')}</span></div>${dock}</div>`;
+const backTo=`<div class="row" style="max-width:1280px;margin:0 auto 16px"><a class="btn ghost sm" href="#screens">← Screen index</a><span class="hint">End-user view · supported AI chat page with the extension active · synthetic data</span></div>`;
+const vChecking=()=>`<div class="stage">${backTo}${browser(chat('Summarize these meeting notes for the project team: budget review moved to Friday…',`<div class="dock"><div class="xp s-neu" role="status"><div class="tb"><span class="spin"></span>Checking your prompt…</div><div class="bd">Your message is held while it is checked on this device. This usually takes under 2 seconds.<div class="prog"><i></i></div></div></div></div>`))}</div>`;
+const popup=(ok)=>`<div class="popup" role="dialog" aria-label="DLP extension popup"><div class="ph"><span class="mk">${ic('shield')}</span><b style="white-space:nowrap">DLP Guard</b><span class="sp"></span><span class="hint" style="font-size:12px;text-align:right">Managed by your organization</span></div>
+ <div class="st"><span class="big ${ok?'ok':'warn'}">${ic(ok?'check':'warn')}</span><div><b style="font-size:16px">${ok?'Protection on':'Local analysis unavailable'}</b><p class="hint">${ok?'Prompts on this site are checked before they are sent.':'Rule checks still run. Prompts that need a contextual check are held.'}</p></div></div>
+ <dl><dt>This site</dt><dd>chatgpt.com · Monitored</dd><dt>Policy</dt><dd>v${S.live} · synced 2 min ago</dd><dt>Local analysis</dt><dd style="color:var(--${ok?'green':'amber'})">${ok?'Running (Ollama)':'Not responding'}</dd><dt>Events waiting to upload</dt><dd>${ok?0:3}</dd></dl>
+ <div class="how"><b>What the colours mean</b><div><span class="pill ok">${ic('check')}Allowed</span>Nothing sensitive found</div><div><span class="pill warn">${ic('warn')}Warning</span>Revise, or send anyway if allowed</div><div><span class="pill bad">${ic('stop')}Blocked</span>Revise before you can send</div></div>
+ <div class="pf"><span>Version 0.9.2</span><span>Your prompt text is never stored.</span></div></div>`;
+const vPopup=()=>`<div class="stage">${backTo}${browser(chat('').replace('<div class="chat">','<div class="chat"><div class="pop">'+popup(true)+'</div>'),true)}
+ <div class="card" style="max-width:1280px;margin:22px auto 0"><h2>Popup variant: local analysis service unavailable</h2><p class="hint" style="margin-bottom:14px">Shown when Ollama is stopped or not responding (UC-05, F-USR-06).</p>${popup(false)}</div></div>`;
+
+/* window navigation diagrams */
+const box=(x,y,w,t,s,cls='')=>`<g class="${cls}"><rect x="${x}" y="${y}" width="${w}" height="52" rx="6" fill="var(--panel)" stroke="currentColor" stroke-width="${cls==='key'?2.5:1.4}"/><text x="${x+w/2}" y="${y+(s?22:31)}" text-anchor="middle" font-size="13" font-weight="700">${t}</text>${s?`<text x="${x+w/2}" y="${y+39}" text-anchor="middle" font-size="11" opacity=".7">${s}</text>`:''}</g>`;
+const sbox=(x,y,w,t,s,col)=>`<g><rect x="${x}" y="${y}" width="${w}" height="52" rx="6" fill="var(--panel)" stroke="var(--${col})" stroke-width="2.5"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" font-size="13" font-weight="700">${t}</text><text x="${x+w/2}" y="${y+39}" text-anchor="middle" font-size="11" opacity=".7">${s}</text></g>`;
+const ln=(pts,lab,lx,ly,both=false,anchor='middle')=>`<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ah)" ${both?'marker-start="url(#ahs)"':''}/>${lab?`<text x="${lx}" y="${ly}" font-size="11" text-anchor="${anchor}" style="paint-order:stroke" stroke="var(--panel)" stroke-width="4">${lab}</text>`:''}`;
+const defs=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="ahs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="currentColor"/></marker></defs>`;
+const adminWND=()=>{
+ const M=470,MW=190,D=750,DW=180;
+ const e2=[['Policy management','list · sites · failure policy',40],['Statistics','filters: category, risk, action, date',140],['Audit log','search admin actions',220],['Retention settings','periods · purge schedule',300]];
+ const e3=[['Backup and restore','create · verify · restore',470],['Health and diagnostics','components · tests · logs',570]];
+ return `<svg class="dg" viewBox="0 0 1200 680" role="img" aria-label="Administrator window navigation: login leads to dashboard home, which opens modules by role; detail and confirmation windows return to their module.">${defs}
+ <rect x="440" y="10" width="750" height="372" rx="10" fill="none" stroke="currentColor" stroke-dasharray="6 5" opacity=".55"/><text x="456" y="30" font-size="12" font-weight="700">Security administrator (E2)</text>
+ <rect x="440" y="440" width="750" height="222" rx="10" fill="none" stroke="currentColor" stroke-dasharray="6 5" opacity=".55"/><text x="456" y="460" font-size="12" font-weight="700">System / support administrator (E3)</text>
+ ${box(10,290,140,'Administrator login','username · password','key')}${box(250,290,150,'Dashboard home','summary · role menu','key')}
+ ${ln('150,306 250,306','valid sign-in',200,298)}${ln('250,330 150,330','sign out · timeout',200,350)}
+ <path d="M45 290 C45 250 115 250 115 290" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ah)"/><text x="80" y="246" font-size="11" text-anchor="middle">invalid → error, retry</text>
+ <line x1="400" y1="316" x2="425" y2="316" stroke="currentColor" stroke-width="1.3"/><line x1="425" y1="66" x2="425" y2="596" stroke="currentColor" stroke-width="1.3"/>
+ <text x="419" y="420" font-size="11" text-anchor="end" transform="rotate(-90 419 420)">side menu (by role)</text>
+ ${[...e2,...e3].map(([t,s,y])=>box(M,y,MW,t,s)+ln(`425,${y+26} ${M},${y+26}`,'',0,0,true)).join('')}
+ ${box(D,22,DW,'Rule editor','live user preview')}${ln(`${M+MW},${66} ${D},${48}`,'',0,0,true)}
+ ${box(D,92,DW,'Import / export dialog','validate JSON')}${ln(`${M+MW},${72} ${D},${118}`,'',0,0,true)}
+ ${box(985,22,190,'Publish confirmation','validated · audited')}${ln(`${D+DW},48 985,48`,'Publish',958,40)}
+ ${ln('1080,74 1080,104 950,104 950,62 930,62','',0,0)}<text x="960" y="124" font-size="11">Confirm / Cancel</text><text x="960" y="139" font-size="11">→ back to Policy management</text>
+ <path d="M${M+MW} 154 C${M+MW+34} 154 ${M+MW+34} 180 ${M+MW} 180" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ah)"/><text x="${M+MW+36}" y="171" font-size="11">apply filters</text>
+ ${box(D,300,DW,'Purge confirmation','type PURGE')}${ln(`${M+MW},326 ${D},326`,'',0,0,true)}
+ ${box(D,470,DW,'Restore confirmation','checksum · type backup ID')}${ln(`${M+MW},496 ${D},496`,'',0,0,true)}
+ ${box(D,550,DW,'Self-test results','70 tests, synthetic data')}${ln(`${M+MW},590 ${D},576`,'',0,0,true)}
+ ${box(D,606,DW,'Rollback confirmation','type release number')}${ln(`${M+MW},604 ${D},628`,'',0,0,true)}
+ ${box(250,500,150,'Access denied','role not permitted')}
+ ${ln('425,526 400,526','',0,0)}
+ ${ln('325,500 325,342','Back to home',332,428,false,'start')}
+ <text x="980" y="300" font-size="11" opacity=".75">Every save, publish, purge,</text><text x="980" y="316" font-size="11" opacity=".75">restore and rollback is written</text><text x="980" y="332" font-size="11" opacity=".75">to the audit log.</text>
+ </svg>`;
+};
+const userWND=()=>`<svg class="dg" viewBox="0 0 1200 430" role="img" aria-label="End-user window navigation: submitting a prompt opens Inspecting, which leads to Allowed, Warning, Blocked or Service notice; only Allowed and a permitted override release the prompt.">${defs}
+ ${box(30,40,180,'Extension popup','status · help')}${box(30,180,180,'Prompt entry','AI chat page','key')}
+ ${ln('120,92 120,180','',0,0,true)}<text x="128" y="140" font-size="11">toolbar icon / close</text>
+ ${box(300,180,180,'Inspecting prompt','"Checking your prompt…"')}${ln('210,206 300,206','Submit',255,198)}
+ ${sbox(580,30,180,'Allowed','green confirmation','green')}${sbox(580,120,180,'Warning dialog','amber · category + steps','amber')}${sbox(580,210,180,'Block dialog','red · category + steps','red')}${sbox(580,300,180,'Service notice','amber · submission held','amber')}
+ ${ln('480,196 580,56','Allow',520,110)}${ln('480,202 580,146','Warn',538,166)}${ln('480,210 580,236','Block',530,214)}${ln('480,222 580,326','Failure',520,292)}
+ ${box(930,75,220,'Prompt released','sent to the AI site','key')}
+ ${ln('760,50 930,92','send again ≤ 15 s',845,60)}${ln('760,140 930,114','',0,0)}<text x="935" y="148" font-size="11">Send anyway</text><text x="935" y="163" font-size="11">(only if policy permits)</text>
+ <polyline points="760,170 820,170 820,390 120,390 120,232" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ah)"/>
+ <line x1="760" y1="260" x2="820" y2="260" stroke="currentColor" stroke-width="1.3"/><line x1="760" y1="350" x2="820" y2="350" stroke="currentColor" stroke-width="1.3"/><line x1="760" y1="80" x2="820" y2="80" stroke="currentColor" stroke-width="1.3"/><line x1="820" y1="80" x2="820" y2="170" stroke="currentColor" stroke-width="1.3"/>
+ <text x="470" y="410" font-size="11" text-anchor="middle">Revise (Warning, Block) · Dismiss (Allowed, Service notice) → back to prompt entry</text>
+ <path d="M30 206 C-6 206 -6 236 30 228" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#ah)" transform="translate(0,0)"/><text x="18" y="262" font-size="11">edit → re-inspect</text>
+ </svg>`;
+const OPTIONS=[
+ ['End user (E1)','Prompt entry','Type or paste a prompt, Submit, open the extension popup.'],
+ ['End user (E1)','Extension popup','See protection status, policy version, local service status, colour guide. Close.'],
+ ['End user (E1)','Inspecting prompt','No action needed. The prompt is held while it is checked.'],
+ ['End user (E1)','Allowed','Send again within 15 seconds, or Dismiss.'],
+ ['End user (E1)','Warning dialog','Revise (primary). Send anyway only where policy permits.'],
+ ['End user (E1)','Block dialog','Revise only. Mandatory blocks cannot be overridden.'],
+ ['End user (E1)','Service notice','Dismiss. Submission stays held under the failure policy.'],
+ ['Security and system admin','Administrator login','Sign in. Invalid details show an error; repeated failures lock the account.'],
+ ['Security and system admin','Dashboard home','Read summary, open the modules allowed for the role, sign out.'],
+ ['Security admin (E2)','Policy management','Edit a rule, add a monitored site, set failure behavior, import, export, publish draft.'],
+ ['Security admin (E2)','Rule editor','Set risk, action and override, edit user steps, preview, save to draft or publish.'],
+ ['Security admin (E2)','Statistics','Filter by category, risk, action and date range. Reset filters.'],
+ ['Security admin (E2)','Audit log','Search administrator actions and sign-ins (read-only).'],
+ ['Security admin (E2)','Retention settings','Set retention periods and purge time, save, purge expired records now.'],
+ ['System admin (E3)','Backup and restore','Create backup now, verify checksum, restore a verified backup.'],
+ ['System admin (E3)','Health and diagnostics','Run health check and self-tests, read logs and versions, roll back a release.'],
+ ['Any administrator','Access denied','Shown when a role opens a page it is not allowed to use. Back to home.']
+];
+const vNav=()=>`<div class="stage"><div style="max-width:1280px;margin:0 auto"><div class="row" style="margin-bottom:16px"><a class="btn ghost sm" href="#screens">← Screen index</a></div>
+ <h1>Window navigation diagrams</h1><p class="hint" style="margin:8px 0 22px;max-width:80ch">How each type of user moves between windows. Labels on arrows name the control or system event that opens the next window.</p>
+ <div class="card"><h2 style="margin-bottom:14px">Administrator dashboard</h2><figure>${adminWND()}<figcaption>Administrators sign in to Dashboard home, whose side menu shows only the modules for their role. Double-headed arrows open a window and return to it through Back, Save, Cancel or Confirm. Pages outside the role lead to Access denied.</figcaption></figure></div>
+ <div class="card" style="margin-top:18px"><h2 style="margin-bottom:14px">End user (browser extension)</h2><figure>${userWND()}<figcaption>A prompt is always inspected before it can be released. Only an Allowed result or a permitted override reaches the AI site; any edit sends the prompt back through inspection.</figcaption></figure></div>
+ <div class="card" style="margin-top:18px"><h2 style="margin-bottom:14px">Options presented to each type of user</h2><div class="scroll"><table class="stack"><thead><tr><th>User type</th><th>Window</th><th>Options</th></tr></thead><tbody>${OPTIONS.map(o=>`<tr><td>${o[0]}</td><td><b>${o[1]}</b></td><td>${o[2]}</td></tr>`).join('')}</tbody></table></div></div></div></div>`;
+
+const SCREENS=[
+ ['login','Administrator login','Entry point for E2 and E3 (UC-06)'],['home','Dashboard home','Summary for the signed-in role'],
+ ['policies','Policy management','Rules, sites, failure policy (UC-07)'],['policy-editor','Rule editor','Edit a rule with live user preview'],
+ ['statistics','Statistics','Filtered anonymized counts (UC-08)'],['audit','Audit log','Administrator actions (F-SUP-05)'],
+ ['retention','Retention settings','Retention and purge (UC-09)'],['backup','Backup and restore','System admin (UC-10)'],
+ ['health','Health and diagnostics','Tests, logs, rollback (UC-12)'],['checking','Checking banner','End user, prompt held (F-OP-10)'],
+ ['popup','Extension popup','End user status and help'],['navigation','Window navigation diagrams','Both user types, with options table']
+];
+const vScreens=()=>`<div class="stage"><div style="max-width:1100px;margin:0 auto"><h1>Prototype screens</h1><p class="hint" style="margin:8px 0 22px">Open any screen. Admin screens sign you in with the right demo role automatically. All data is synthetic.</p>
+ <div class="screens">${SCREENS.map(([h,t,s])=>`<a href="#${h}"><b>${t}</b><span>${s}</span></a>`).join('')}<a href="#denied-demo"><b>Access denied</b><span>System admin opens Policies (F-SEC-08)</span></a></div></div></div>`;
+
+/* ---------- router ---------- */
+const BIND={login:bindLogin,policies:bindPolicies,'policy-editor':bindEditor,statistics:bindStats,audit:bindAudit,retention:bindRetention,backup:bindBackup,health:bindHealth};
+const PAGE={home:vHome,policies:vPolicies,'policy-editor':vEditor,statistics:vStats,audit:vAudit,retention:vRetention,backup:vBackup,health:vHealth};
+const PUB={login:vLogin,screens:vScreens,popup:vPopup,checking:vChecking,navigation:vNav};
+const render=()=>{
+ let route=location.hash.slice(1)||'login';
+ if(route==='denied-demo'){S.role='E3';S.user='sys.admin01';store.set('role','E3');store.set('user','sys.admin01');history.replaceState(null,'','#policies');route='policies'}
+ const R=ROUTES[route];
+ if(!R){location.hash='screens';return}
+ if(R.pub){if(route==='login'&&S.role){location.hash='home';return}$('#app').innerHTML=PUB[route]();BIND[route]?.();document.title=`DLP admin dashboard prototype`;return}
+ if(!S.role){ /* prototype convenience: arriving directly at an admin page signs in with a suitable demo role */
+  S.role=R.roles[0];S.user=S.role==='E2'?'sec.admin01':'sys.admin01';store.set('role',S.role);store.set('user',S.user)}
+ if(!R.roles.includes(S.role)){$('#app').innerHTML=shell(route,vDenied(route));
+  if(!S.audit[0]||S.audit[0].act!=='Opened '+R.t)S.audit.unshift({t:new Date(),who:S.user,role:ROLE[S.role],act:'Opened '+R.t,target:'Role not permitted',res:'Rejected'})}
+ else{$('#app').innerHTML=shell(route,PAGE[route]());BIND[route]?.()}
+ $('#signout').onclick=()=>{audit('Signed out','Dashboard');S.role=null;S.user=null;store.set('role',null);store.set('user',null);location.hash='login'};
+};
+addEventListener('hashchange',()=>{$('#modal').innerHTML='';render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
